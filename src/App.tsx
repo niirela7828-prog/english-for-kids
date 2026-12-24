@@ -8,6 +8,8 @@ import { UnitScreen } from './screens/UnitScreen';
 import { LearnScreen } from './screens/LearnScreen';
 import { GamePlay } from './screens/GamePlay';
 import { DailyLesson } from './screens/DailyLesson';
+import { UnitQuest } from './screens/UnitQuest';
+import { Wardrobe } from './screens/Wardrobe';
 import { Album } from './screens/Album';
 import { BadgesScreen } from './screens/BadgesScreen';
 import { Parents } from './screens/Parents';
@@ -28,6 +30,10 @@ function Screens() {
       const u = getUnit(screen.unitId);
       return <GamePlay key={`${screen.unitId}-${screen.game}`} game={screen.game} pool={u.items} unitId={u.id} onContinue={back} />;
     }
+    case 'quest':
+      return <UnitQuest key={screen.unitId} unitId={screen.unitId} />;
+    case 'wardrobe':
+      return <Wardrobe />;
     case 'daily':
       return <DailyLesson />;
     case 'album':

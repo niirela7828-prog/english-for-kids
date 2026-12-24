@@ -1,7 +1,27 @@
+import { useStore } from '../lib/store';
+import { outfitById } from '../lib/rewards';
+import type { OutfitSlot } from '../lib/types';
+
 export type Mood = 'happy' | 'cheer' | 'think' | 'wave';
 
 /** "פופו" – our original mascot: a fluffy cloud-bunny with a star on its tummy. */
-export function Mascot({ mood = 'happy', size = 120, className = '' }: { mood?: Mood; size?: number; className?: string }) {
+export function Mascot({
+  mood = 'happy',
+  size = 120,
+  className = '',
+  wearing,
+}: {
+  mood?: Mood;
+  size?: number;
+  className?: string;
+  /** override what Pufu wears (e.g. preview in the wardrobe); defaults to the profile's outfit */
+  wearing?: Partial<Record<OutfitSlot, string>>;
+}) {
+  const { profile } = useStore();
+  const worn = wearing ?? profile?.wearing ?? {};
+  const head = outfitById(worn.head)?.emoji;
+  const face = outfitById(worn.face)?.emoji;
+  const hand = outfitById(worn.hand)?.emoji;
   const armsUp = mood === 'cheer';
   return (
     <svg viewBox="0 0 120 130" width={size} height={size * (130 / 120)} className={className} aria-label="פופו">
@@ -67,6 +87,22 @@ export function Mascot({ mood = 'happy', size = 120, className = '' }: { mood?: 
         stroke="#facc15"
         strokeWidth="1"
       />
+      {/* outfit */}
+      {face && (
+        <text x="60" y="84" fontSize="38" textAnchor="middle" className="emoji">
+          {face}
+        </text>
+      )}
+      {head && (
+        <text x="60" y="48" fontSize="36" textAnchor="middle" className="emoji">
+          {head}
+        </text>
+      )}
+      {hand && (
+        <text x={armsUp ? 108 : 104} y={armsUp ? 52 : 104} fontSize="26" textAnchor="middle" className="emoji">
+          {hand}
+        </text>
+      )}
     </svg>
   );
 }
@@ -75,7 +111,7 @@ export function Mascot({ mood = 'happy', size = 120, className = '' }: { mood?: 
 export function MascotSays({ text, mood = 'happy', size = 90 }: { text?: string; mood?: Mood; size?: number }) {
   return (
     <div className="flex items-end gap-2">
-      <Mascot mood={mood} size={size} className="shrink-0 animate-bob" />
+      <Mascot mood={mood} size={size} className={`shrink-0 ${mood === 'cheer' ? 'animate-dance' : 'animate-bob'}`} />
       {text && (
         <div key={text} className="relative mb-6 animate-pop rounded-3xl bg-white px-4 py-3 text-xl font-bold text-violet-800 shadow-md">
           {text}

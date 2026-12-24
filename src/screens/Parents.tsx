@@ -157,7 +157,7 @@ function Dashboard() {
             ))}
           </div>
         )}
-        <p className="mt-2 text-sm text-slate-500">מילים אלה חוזרות אוטומטית בשיעור היום ובמשחקים.</p>
+        <p className="mt-2 text-sm text-slate-500">מילים אלה חוזרות אוטומטית בהרפתקת היום ובמשחקים.</p>
       </section>
 
       <section className="flex flex-col gap-3 rounded-3xl bg-violet-50 p-4">

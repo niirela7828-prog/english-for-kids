@@ -16,7 +16,7 @@ const lettersStage: Stage = {
     stageId: 'letters',
     title: `${group[0]}–${group[group.length - 1]}`,
     emoji: letterById.get(group[0])!.emoji,
-    games: ['listen', 'balloons', 'match', 'memory'] as GameId[],
+    games: ['listen', 'moles', 'balloons', 'match', 'memory'] as GameId[],
     items: group.map((L): Item => {
       const l = letterById.get(L)!;
       return {
@@ -44,7 +44,7 @@ const wordsStage: Stage = {
     stageId: 'words',
     title: t.title,
     emoji: t.emoji,
-    games: ['listen', 'match', 'memory', 'balloons', 'build'] as GameId[],
+    games: ['listen', 'moles', 'match', 'memory', 'balloons', 'build'] as GameId[],
     items: t.words.map((w): Item => ({ id: `W-${t.id}-${w.en}`, kind: 'word', ...w })),
   })),
 };
@@ -122,6 +122,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   balloons: { id: 'balloons', title: 'בלונים', emoji: '🎈', instruction: () => 'הקשיבי ופוצצי את הבלון הנכון' },
   build: { id: 'build', title: 'בני את המילה', emoji: '🧩', instruction: () => 'הקישי על האותיות לפי הסדר' },
   order: { id: 'order', title: 'סדרי את המשפט', emoji: '🚂', instruction: () => 'הקישי על המילים לפי הסדר' },
+  moles: { id: 'moles', title: 'אוגרים במחבוא', emoji: '🐹', instruction: (k) => (k === 'letter' ? 'הקשיבי ותפסי את האוגר עם האות הנכונה' : 'הקשיבי ותפסי את האוגר עם התמונה הנכונה') },
   qa: { id: 'qa', title: 'עני על השאלה', emoji: '💬', instruction: () => 'הקשיבי לשאלה ובחרי את התשובה' },
 };
 

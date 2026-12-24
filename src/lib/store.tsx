@@ -25,6 +25,9 @@ export function newProfile(name: string, avatar: string): Profile {
     timeMs: 0,
     timeByDay: {},
     gamesPlayed: 0,
+    xp: 0,
+    outfits: [],
+    wearing: {},
     settings: { ...defaultSettings },
   };
 }

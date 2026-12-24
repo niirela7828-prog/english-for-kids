@@ -1,9 +1,9 @@
 import { useProfile } from '../lib/store';
 import { useNav } from '../lib/nav';
 import { STAGES } from '../lib/curriculum';
-import { stageStars, stageUnlocked, stageComplete } from '../lib/progress';
-import { Coins } from '../components/ui';
-import { MascotSays } from '../components/Mascot';
+import { frontierUnit, stageStars, stageUnlocked, stageComplete } from '../lib/progress';
+import { Coins, XPBar } from '../components/ui';
+import { Mascot, MascotSays } from '../components/Mascot';
 import { SpeakHeButton } from '../components/Speak';
 import { sfx } from '../lib/sounds';
 import { speakHe } from '../lib/speech';
@@ -30,6 +30,7 @@ export function MapScreen() {
         <span className="emoji grid h-16 w-16 place-items-center rounded-full bg-white text-5xl shadow">{p.avatar}</span>
         <span className="text-3xl font-bold text-violet-900">{p.name}</span>
         <span className="flex-1" />
+        <XPBar xp={p.xp} />
         {st > 0 && <span className="rounded-full bg-orange-100 px-3 py-1 text-2xl font-bold text-orange-600 shadow-sm">🔥 {st}</span>}
         <Coins n={p.coins} />
       </div>
@@ -44,7 +45,7 @@ export function MapScreen() {
       >
         <MascotSays mood={dailyDone ? 'cheer' : 'wave'} size={70} />
         <span className="flex-1 text-right text-3xl font-bold text-violet-900">
-          שיעור היום {dailyDone ? '✅' : '☀️'}
+          הרפתקת היום {dailyDone ? '✅' : '☀️'}
         </span>
         <span className="text-5xl">▶️</span>
       </button>
@@ -74,6 +75,21 @@ export function MapScreen() {
         <span className="emoji absolute right-[5%] top-[85%] text-4xl">🍄</span>
         <span className="emoji absolute left-[48%] top-[25%] text-3xl">☁️</span>
         <span className="emoji absolute left-[8%] top-[12%] text-3xl">🌈</span>
+
+        {/* Pufu stands at the current station */}
+        {(() => {
+          const cur = frontierUnit(p);
+          const idx = cur ? STAGES.findIndex((st) => st.id === cur.stageId) : STAGES.length - 1;
+          const spot = SPOTS[idx];
+          return (
+            <div
+              className="pointer-events-none absolute z-10 transition-all duration-1000"
+              style={{ left: `calc(${spot.x}% + 2.2rem)`, top: `calc(${spot.y}% - 5.5rem)` }}
+            >
+              <Mascot mood="wave" size={70} className="animate-bob" />
+            </div>
+          );
+        })()}
 
         {STAGES.map((s, i) => {
           const open = stageUnlocked(p, s);
@@ -117,7 +133,10 @@ export function MapScreen() {
       </div>
 
       {/* bottom actions */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <button onClick={() => go({ name: 'wardrobe' })} className="tap flex h-20 items-center justify-center gap-2 rounded-3xl bg-gradient-to-l from-pink-200 to-violet-200 text-2xl font-bold text-violet-900 shadow">
+          <span className="emoji text-4xl">🏡</span> פופו
+        </button>
         <button onClick={() => go({ name: 'album' })} className="tap flex h-20 items-center justify-center gap-2 rounded-3xl bg-white text-2xl font-bold text-violet-900 shadow">
           <span className="emoji text-4xl">📒</span> מדבקות
         </button>
@@ -129,7 +148,7 @@ export function MapScreen() {
         </button>
       </div>
       <div className="flex justify-center">
-        <SpeakHeButton text={`שלום ${p.name}! בחרי תחנה במפה, או התחילי את שיעור היום`} />
+        <SpeakHeButton text={`שלום ${p.name}! בחרי תחנה במפה, או צאי להרפתקת היום`} />
       </div>
     </div>
   );
