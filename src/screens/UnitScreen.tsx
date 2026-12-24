@@ -1,8 +1,9 @@
 import { useProfile } from '../lib/store';
 import { useNav } from '../lib/nav';
 import { GAMES, getUnit } from '../lib/curriculum';
-import { Coins, Stars, TopBar } from '../components/ui';
-import { Instruction, SpeakHeButton } from '../components/Speak';
+import { Stars, TopBar, XPBar } from '../components/ui';
+import { SpeakHeButton } from '../components/Speak';
+import { Mascot } from '../components/Mascot';
 import { sfx } from '../lib/sounds';
 import { PASS_STARS, unitBest } from '../lib/progress';
 
@@ -13,21 +14,36 @@ export function UnitScreen({ unitId }: { unitId: string }) {
   const learned = p.learned[u.id];
   return (
     <div className="min-h-full pb-8">
-      <TopBar title={u.title} emoji={u.emoji} right={<Coins n={p.coins} />} />
+      <TopBar title={u.title} emoji={u.emoji} right={<XPBar xp={p.xp} compact />} />
       <div className="mx-auto flex max-w-3xl flex-col gap-4 px-3">
-        <Instruction text={learned ? 'בחרי משחק' : 'קודם נלמד, ואחר כך נשחק'} />
+        <button
+          onClick={() => {
+            sfx.tap();
+            go({ name: 'quest', unitId });
+          }}
+          className="tap flex animate-glow items-center justify-center gap-3 rounded-[2.5rem] bg-gradient-to-l from-pink-400 via-violet-400 to-sky-400 p-4 text-white shadow-xl"
+        >
+          <Mascot mood="wave" size={90} className="shrink-0" />
+          <span className="flex flex-col items-start">
+            <span className="text-4xl font-bold drop-shadow sm:text-5xl">יוצאות להרפתקה!</span>
+            <span className="text-2xl">🎮 🎮 🎮 ← 🎁</span>
+          </span>
+          <span className="text-6xl">▶️</span>
+        </button>
         <button
           onClick={() => {
             sfx.tap();
             go({ name: 'learn', unitId });
           }}
-          className={`tap flex items-center justify-center gap-4 rounded-[2rem] bg-gradient-to-l from-sky-300 to-violet-300 p-5 text-4xl font-bold text-violet-950 shadow-lg ${
-            learned ? '' : 'animate-glow'
-          }`}
+          className="tap flex items-center justify-center gap-3 rounded-[2rem] bg-white p-3 text-2xl font-bold text-violet-900 shadow"
         >
-          <span className="emoji text-6xl">{u.story ? '📖' : '👀'}</span> {u.story ? 'קוראים סיפור' : 'לומדים'}
+          <span className="emoji text-4xl">{u.story ? '📖' : '👀'}</span> {u.story ? 'הסיפור' : 'מכירים את החברים החדשים'}
           {learned && <span>✅</span>}
         </button>
+        <h2 className="mt-2 flex items-center justify-center gap-2 text-2xl font-bold text-violet-900">
+          <span className="emoji text-3xl">🕹️</span> ארקייד
+          <SpeakHeButton text="ארקייד. בחרי משחק אחד" className="!h-12 !w-12 !text-2xl" />
+        </h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {u.games.map((g) => {
             const meta = GAMES[g];

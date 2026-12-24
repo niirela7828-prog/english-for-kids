@@ -18,7 +18,9 @@ export interface Item {
   q?: { en: string; he: string; tr: string };
 }
 
-export type GameId = 'listen' | 'match' | 'memory' | 'balloons' | 'build' | 'order' | 'qa';
+export type GameId = 'listen' | 'match' | 'memory' | 'balloons' | 'build' | 'order' | 'qa' | 'moles';
+
+export type OutfitSlot = 'head' | 'face' | 'hand';
 
 export interface Unit {
   id: string;
@@ -68,5 +70,10 @@ export interface Profile {
   timeMs: number;
   timeByDay: Record<string, number>;
   gamesPlayed: number;
+  /** experience points – player level is derived from it */
+  xp: number;
+  /** Pufu's wardrobe: owned items and what Pufu is wearing */
+  outfits: string[];
+  wearing: Partial<Record<OutfitSlot, string>>;
   settings: Settings;
 }

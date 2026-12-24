@@ -7,7 +7,9 @@ export type Screen =
   | { name: 'unit'; unitId: string }
   | { name: 'learn'; unitId: string }
   | { name: 'game'; unitId: string; game: GameId }
+  | { name: 'quest'; unitId: string }
   | { name: 'daily' }
+  | { name: 'wardrobe' }
   | { name: 'album' }
   | { name: 'badges' }
   | { name: 'parents' };

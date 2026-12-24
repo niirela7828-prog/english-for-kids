@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNav } from '../lib/nav';
 import { sfx } from '../lib/sounds';
+import { playerLevel } from '../lib/rewards';
 
 export function TopBar({ title, emoji, right }: { title?: string; emoji?: string; right?: ReactNode }) {
   const { back, home } = useNav();
@@ -56,6 +57,24 @@ export function ProgressDots({ done, total }: { done: number; total: number }) {
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`h-4 w-4 rounded-full transition-colors ${i < done ? 'bg-emerald-400' : 'bg-slate-200'}`} />
       ))}
+    </div>
+  );
+}
+
+/** Player level star + XP progress bar. */
+export function XPBar({ xp, compact = false }: { xp: number; compact?: boolean }) {
+  const { level, progress } = playerLevel(xp);
+  return (
+    <div className="flex items-center gap-1" aria-label={`רמה ${level}`}>
+      <span className="relative grid h-12 w-12 place-items-center">
+        <span className="emoji absolute text-5xl leading-none">⭐</span>
+        <span className="relative text-lg font-bold text-amber-900">{level}</span>
+      </span>
+      {!compact && (
+        <span className="h-4 w-20 overflow-hidden rounded-full bg-white shadow-inner" dir="rtl">
+          <span className="block h-full rounded-full bg-gradient-to-l from-amber-300 to-orange-400 transition-all duration-700" style={{ width: `${Math.round(progress * 100)}%` }} />
+        </span>
+      )}
     </div>
   );
 }

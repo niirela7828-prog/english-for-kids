@@ -8,9 +8,10 @@ import { speakHe, stopSpeech } from '../lib/speech';
 import { confetti } from '../components/Confetti';
 import { MascotSays, Mascot, type Mood } from '../components/Mascot';
 import { Instruction } from '../components/Speak';
-import { Coins, Modal, ProgressDots, Stars, TopBar } from '../components/ui';
+import { Coins, Modal, ProgressDots, Stars, TopBar, XPBar } from '../components/ui';
+import { Chest } from '../components/Chest';
 import { accuracyToStars } from '../lib/progress';
-import { newBadges, starsToCoins, type Badge } from '../lib/rewards';
+import { newBadges, playerLevel, starsToCoins, xpForAnswer, type Badge } from '../lib/rewards';
 import { ENCOURAGE, PRAISE, pick, todayKey } from '../lib/util';
 import type { GameProps } from '../games/common';
 import ListenChoose from '../games/ListenChoose';
@@ -18,6 +19,7 @@ import Balloons from '../games/Balloons';
 import Match from '../games/Match';
 import Memory from '../games/Memory';
 import QA from '../games/QA';
+import Moles from '../games/Moles';
 import { BuildWord, SentenceOrder } from '../games/Sequence';
 
 const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
@@ -28,6 +30,7 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
   build: BuildWord,
   order: SentenceOrder,
   qa: QA,
+  moles: Moles,
 };
 
 /** How many questions each game asks (5–8). */
@@ -53,6 +56,7 @@ export function GamePlay({
   pool,
   unitId,
   title,
+  inQuest = false,
   onContinue,
 }: {
   game: GameId;
@@ -60,6 +64,8 @@ export function GamePlay({
   /** stars are saved for this unit (omit for mixed review rounds) */
   unitId?: string;
   title?: string;
+  /** part of an adventure: the treasure chest comes at the end of the adventure instead of after this game */
+  inQuest?: boolean;
   onContinue: (stars: number) => void;
 }) {
   const { p, update } = useProfile();
@@ -67,12 +73,13 @@ export function GamePlay({
   const meta = GAMES[game];
   return (
     <div className="min-h-full pb-28">
-      <TopBar title={title ?? meta.title} emoji={meta.emoji} right={<Coins n={p.coins} />} />
+      <TopBar title={title ?? meta.title} emoji={meta.emoji} right={<XPBar xp={p.xp} compact />} />
       <Round
         key={run}
         game={game}
         pool={pool}
         unitId={unitId}
+        inQuest={inQuest}
         onAgain={() => setRun((r) => r + 1)}
         onContinue={onContinue}
         update={update}
@@ -85,6 +92,7 @@ function Round({
   game,
   pool,
   unitId,
+  inQuest,
   onAgain,
   onContinue,
   update,
@@ -92,6 +100,7 @@ function Round({
   game: GameId;
   pool: Item[];
   unitId?: string;
+  inQuest: boolean;
   onAgain: () => void;
   onContinue: (stars: number) => void;
   update: ReturnType<typeof useProfile>['update'];
@@ -105,7 +114,19 @@ function Round({
   const [doneCount, setDoneCount] = useState(0);
   const [bubble, setBubble] = useState<{ text: string; mood: Mood } | null>(null);
   const bubbleTimer = useRef<number>();
-  const [result, setResult] = useState<{ stars: number; coins: number; badges: Badge[] } | null>(null);
+  const [result, setResult] = useState<{ stars: number; coins: number; badges: Badge[]; xp: number; levelUp: number | null } | null>(null);
+  const [chestOpen, setChestOpen] = useState(false);
+  // game feel: combo streak, points flying up, XP
+  const [combo, setCombo] = useState(0);
+  const comboRef = useRef(0);
+  const xpRef = useRef(0);
+  const [floaters, setFloaters] = useState<{ id: number; text: string }[]>([]);
+  const floatId = useRef(0);
+  const floatUp = (text: string) => {
+    const id = ++floatId.current;
+    setFloaters((f) => [...f, { id, text }]);
+    setTimeout(() => setFloaters((f) => f.filter((x) => x.id !== id)), 1200);
+  };
 
   const say = (text: string, mood: Mood) => {
     setBubble({ text, mood });
@@ -140,11 +161,21 @@ function Round({
         if (!solved.current.has(q)) {
           solved.current.add(q);
           setDoneCount(solved.current.size);
+          const firstTry = first.current.get(q) === true;
+          comboRef.current = firstTry ? comboRef.current + 1 : 0;
+          setCombo(comboRef.current);
+          const gained = xpForAnswer(firstTry, comboRef.current);
+          xpRef.current += gained;
+          floatUp(`+${gained}`);
         }
         sfx.correct();
         confetti(false);
-        say(pick(PRAISE), 'cheer');
+        say(comboRef.current >= 3 ? `קומבו ${comboRef.current}! 🔥` : pick(PRAISE), 'cheer');
       } else {
+        if (isFirst) {
+          comboRef.current = 0;
+          setCombo(0);
+        }
         sfx.oops();
         const msg = pick(ENCOURAGE);
         say(msg, 'think');
@@ -170,6 +201,7 @@ function Round({
         return {
           ...prof,
           words,
+          xp: prof.xp + xpRef.current,
           coins: prof.coins + coins,
           gamesPlayed: prof.gamesPlayed + 1,
           level,
@@ -184,11 +216,15 @@ function Round({
         const next = apply(prof);
         return { ...next, badges: [...new Set([...next.badges, ...earned.map((b) => b.id)])] };
       });
-      setResult({ stars, coins, badges: earned });
+      const before = playerLevel(p.xp).level;
+      const after = playerLevel(p.xp + xpRef.current).level;
+      setResult({ stars, coins, badges: earned, xp: xpRef.current, levelUp: after > before ? after : null });
       sfx.win();
       if (stars >= 2) confetti(true);
       speakHe(
-        stars === 3
+        after > before
+          ? `וואו! עלית לרמה ${after}!`
+          : stars === 3
           ? 'כל הכבוד! קיבלת שלושה כוכבים!'
           : stars === 2
             ? 'יפה מאוד! קיבלת שני כוכבים!'
@@ -206,11 +242,23 @@ function Round({
   return (
     <div className="flex flex-col gap-4 px-3 pt-2">
       <Instruction text={GAMES[game].instruction(kind)} />
-      <ProgressDots done={doneCount} total={targets.length} />
+      <div className="relative flex items-center justify-center gap-3">
+        <ProgressDots done={doneCount} total={targets.length} />
+        {combo >= 2 && (
+          <span key={combo} className="animate-pop rounded-full bg-gradient-to-l from-orange-400 to-rose-500 px-3 py-1 text-xl font-bold text-white shadow">
+            🔥 x{combo}
+          </span>
+        )}
+      </div>
       <Game pool={pool} targets={targets} level={level} report={report} onDone={onDone} />
 
       <div className="pointer-events-none fixed bottom-2 right-2 z-20">
         <MascotSays text={bubble?.text} mood={bubble?.mood ?? 'happy'} size={80} />
+        {floaters.map((f) => (
+          <span key={f.id} className="absolute -top-6 right-6 animate-floatUp text-3xl font-bold text-amber-500 drop-shadow">
+            {f.text} ⭐
+          </span>
+        ))}
       </div>
 
       {result && (
@@ -219,16 +267,32 @@ function Round({
           <div className="my-3 animate-pop">
             <Stars n={result.stars} size="text-6xl" />
           </div>
-          <div className="mb-3 flex justify-center">
-            <Coins n={result.coins} />
-            <span className="sr-only">מטבעות</span>
+          <div className="mb-3 flex flex-wrap justify-center gap-2">
+            {(inQuest || chestOpen) && <Coins n={result.coins} />}
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-2xl font-bold text-orange-600 shadow-sm">
+              ⭐ +{result.xp}
+            </span>
           </div>
-          {result.badges.map((b) => (
-            <div key={b.id} className="mb-2 animate-pop rounded-2xl bg-amber-50 p-3 text-2xl font-bold text-amber-700">
-              <span className="emoji text-4xl">{b.emoji}</span> תג חדש: {b.title}
+          {result.levelUp && (
+            <div className="mb-3 animate-pop rounded-2xl bg-gradient-to-l from-amber-200 to-pink-200 p-3 text-3xl font-bold text-violet-900">
+              🚀 רמה חדשה: {result.levelUp}!
             </div>
-          ))}
-          <div className="mt-4 flex justify-center gap-4">
+          )}
+          {!inQuest && (
+            <div className="mb-2">
+              <Chest onOpened={() => setChestOpen(true)} />
+            </div>
+          )}
+          {result.badges.length > 0 && (
+            <div className="mb-2 flex flex-wrap justify-center gap-2">
+              {result.badges.map((b) => (
+                <span key={b.id} className="animate-pop rounded-full bg-amber-50 px-3 py-1 text-lg font-bold text-amber-700 ring-2 ring-amber-200">
+                  <span className="emoji text-2xl">{b.emoji}</span> {b.title}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className={`mt-4 flex justify-center gap-4 ${inQuest || chestOpen ? '' : 'invisible'}`}>
             <button
               aria-label="שוב"
               onClick={() => {
