@@ -8,6 +8,7 @@ import { englishVoiceName, hebrewVoiceName, speakEn, speakHe, speechSupported } 
 import type { Settings } from '../lib/types';
 import { Stars, TopBar } from '../components/ui';
 import { sfx } from '../lib/sounds';
+import { APP_VERSION, forceUpdate } from '../version';
 
 function Gate({ onOpen }: { onOpen: () => void }) {
   const [[a, b]] = useState(() => [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)]);
@@ -67,6 +68,7 @@ function Dashboard() {
   const { p, update } = useProfile();
   const { reset } = useStore();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const hard = useMemo(() => hardItems(p, [...ITEMS.values()]), [p]);
   const known = Object.values(p.words).filter((w) => w.c > 0).length;
   const setS = (k: keyof Settings, v: boolean) => update((x) => ({ ...x, settings: { ...x.settings, [k]: v } }));
@@ -190,6 +192,24 @@ function Dashboard() {
         <p className="text-sm text-slate-500">
           משחקים זמינים: {Object.values(GAMES).map((g) => g.emoji + ' ' + g.title).join(' · ')}. סה״כ {ALL_UNITS.length} תחנות.
         </p>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-3xl bg-sky-50 p-4">
+        <h2 className="text-2xl font-bold">גרסה</h2>
+        <p className="text-lg" dir="ltr">
+          {APP_VERSION}
+        </p>
+        <button
+          onClick={() => {
+            setUpdating(true);
+            void forceUpdate();
+          }}
+          disabled={updating}
+          className="tap w-full rounded-2xl bg-white px-4 py-3 text-xl font-bold text-sky-700 shadow disabled:opacity-50"
+        >
+          {updating ? '⏳ מעדכן…' : '🔄 עדכון לגרסה החדשה'}
+        </button>
+        <p className="text-sm text-slate-500">טוען מחדש את הגרסה האחרונה מהאינטרנט. ההתקדמות, המטבעות והמדבקות נשמרים.</p>
       </section>
 
       <section className="rounded-3xl bg-rose-50 p-4">

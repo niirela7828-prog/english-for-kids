@@ -6,8 +6,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 // On GitHub Pages the site lives under /<repo-name>/ — the workflow sets BASE_PATH.
 const base = process.env.BASE_PATH || '/';
 
+const sha = (process.env.GITHUB_SHA || 'dev').slice(0, 7);
+const now = new Date();
+const buildDate = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
+
 export default defineConfig({
   base,
+  define: {
+    __APP_VERSION__: JSON.stringify(`${buildDate} · ${sha}`),
+  },
   plugins: [
     react(),
     VitePWA({
