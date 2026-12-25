@@ -246,7 +246,7 @@ function Round({
 
   return (
     <div className="flex flex-col gap-4 px-3 pt-2">
-      <Instruction text={easy && game === 'memory' ? 'הפכי קלפים ומצאי שתי תמונות שוות' : GAMES[game].instruction(kind)} auto={easy} />
+      <Instruction text={(easy || kind === 'sentence') && game === 'memory' ? 'הפכי קלפים ומצאי שתי תמונות שוות' : GAMES[game].instruction(kind)} auto={easy} />
       <div className="relative flex items-center justify-center gap-3">
         <ProgressDots done={doneCount} total={targets.length} />
         {combo >= 2 && (
