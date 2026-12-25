@@ -42,6 +42,8 @@ export interface Stage {
   units: Unit[];
   /** id of the stage that must be finished first (none = open from the start) */
   requires?: string;
+  /** open after only this many passed stations of the required stage (default: all of them) */
+  requiresCount?: number;
 }
 
 export interface WordStat {

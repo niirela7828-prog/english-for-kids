@@ -27,7 +27,7 @@ const letterById = new Map(lettersData.letters.map((l) => [l.letter, l]));
 const lettersStage: Stage = {
   id: 'letters',
   title: 'אותיות',
-  requires: 'first',
+  requires: 'sentences',
   emoji: '🔤',
   color: '#f472b6',
   units: lettersData.groups.map((group, i) => ({
@@ -73,6 +73,7 @@ const sentencesStage: Stage = {
   id: 'sentences',
   title: 'משפטים קצרים',
   requires: 'words',
+  requiresCount: 3,
   emoji: '💬',
   color: '#34d399',
   units: sentencesData.units.map((u) => ({
@@ -80,7 +81,8 @@ const sentencesStage: Stage = {
     stageId: 'sentences',
     title: u.title,
     emoji: u.emoji,
-    games: ['listen', 'order', 'match'] as GameId[],
+    // by ear and pictures – no reading needed ("order the sentence" comes later, in conversation)
+    games: ['listen', 'moles', 'memory'] as GameId[],
     items: u.sentences.map((s, i): Item => ({ id: `S-${u.id}-${i}`, kind: 'sentence', ...s })),
   })),
 };
@@ -112,8 +114,8 @@ const convStage: Stage = {
   ],
 };
 
-// Order on the map. Words come before letters: little ones learn by ear and pictures first.
-export const STAGES: Stage[] = [firstStage, wordsStage, lettersStage, sentencesStage, convStage];
+// Order on the map: words and sentences first (by ear and pictures), letters come later.
+export const STAGES: Stage[] = [firstStage, wordsStage, sentencesStage, convStage, lettersStage];
 export const ALL_UNITS: Unit[] = STAGES.flatMap((s) => s.units);
 export const ITEMS: Map<string, Item> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, i] as const)));
 export const UNIT_OF_ITEM: Map<string, Unit> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, u] as const)));

@@ -58,8 +58,8 @@ export default function Memory({ targets, easy, report, onDone }: GameProps) {
           {f === 'text' ? it.en : it.lower}
         </span>
       );
-    // little ones can't read yet: find two identical pictures (and hear the word)
-    return f === 'text' && !easy ? (
+    // little ones can't read yet: find two identical pictures (and hear the word / sentence)
+    return f === 'text' && !easy && it.kind !== 'sentence' ? (
       <span dir="ltr" className="en px-1 text-2xl font-bold text-slate-800 sm:text-3xl">{it.en}</span>
     ) : (
       <span className="emoji text-6xl">{it.emoji}</span>

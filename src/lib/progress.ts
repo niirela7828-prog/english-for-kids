@@ -8,8 +8,13 @@ export const unitBest = (p: Profile, u: Unit) => Math.max(0, ...Object.values(p.
 export const unitPassed = (p: Profile, u: Unit) => unitBest(p, u) >= (u.easy ? 1 : PASS_STARS);
 export const stageComplete = (p: Profile, s: Stage) => s.units.every((u) => unitPassed(p, u));
 
-/** A stage opens once the stage it requires is complete (letters and words both open after first steps). */
-export const stageUnlocked = (p: Profile, s: Stage) => !s.requires || stageComplete(p, getStage(s.requires));
+/** A stage opens once the stage it requires is complete – or once `requiresCount` of its stations are passed. */
+export const stageUnlocked = (p: Profile, s: Stage) => {
+  if (!s.requires) return true;
+  const req = getStage(s.requires);
+  if (s.requiresCount) return req.units.filter((u) => unitPassed(p, u)).length >= s.requiresCount;
+  return stageComplete(p, req);
+};
 
 /** Inside a stage, units open one after another (2+ stars on the previous unit). */
 export const unitUnlocked = (p: Profile, u: Unit) => {
@@ -19,10 +24,26 @@ export const unitUnlocked = (p: Profile, u: Unit) => {
   return i <= 0 || unitPassed(p, s.units[i - 1]);
 };
 
-/** The first open unit that isn't passed yet – where new material comes from. */
+/** The next station of every open stage (stages in map order). */
+export function frontierUnits(p: Profile): Unit[] {
+  const out: Unit[] = [];
+  for (const s of STAGES) {
+    const u = s.units.find((x) => unitUnlocked(p, x) && !unitPassed(p, x));
+    if (u) out.push(u);
+  }
+  return out;
+}
+
+/**
+ * Where new material comes from. When several stages are open (e.g. words and sentences),
+ * they take turns: a word station, then a sentence station, and so on.
+ */
 export function frontierUnit(p: Profile): Unit | null {
-  for (const s of STAGES) for (const u of s.units) if (unitUnlocked(p, u) && !unitPassed(p, u)) return u;
-  return null;
+  const cands = frontierUnits(p);
+  if (cands.length <= 1) return cands[0] ?? null;
+  const stages = cands.map((u) => STAGES.find((s) => s.id === u.stageId)!);
+  const passed = stages.reduce((n, s) => n + s.units.filter((u) => unitPassed(p, u)).length, 0);
+  return cands[passed % cands.length];
 }
 
 export const stageStars = (p: Profile, s: Stage) => s.units.reduce((n, u) => n + unitBest(p, u), 0);

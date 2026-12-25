@@ -26,11 +26,11 @@ describe('progression', () => {
     expect(unitUnlocked(p, first.units[1])).toBe(true);
   });
 
-  it('words and letters both open after first steps; then words go first', () => {
+  it('after first steps: words open, letters wait for later', () => {
     const p = newProfile('x', '🐱');
     first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
     expect(stageUnlocked(p, words)).toBe(true);
-    expect(stageUnlocked(p, letters)).toBe(true);
+    expect(stageUnlocked(p, letters)).toBe(false);
     expect(stageUnlocked(p, getStage('sentences'))).toBe(false);
     expect(frontierUnit(p)?.id).toBe('words-colors');
   });
@@ -44,11 +44,30 @@ describe('progression', () => {
     expect(unitUnlocked(p, words.units[1])).toBe(true);
   });
 
-  it('sentences open after the whole words stage has 2+ stars', () => {
+  it('sentences open after 3 word stations, then words and sentences take turns', () => {
+    const p = newProfile('x', '🐱');
+    const sentences = getStage('sentences');
+    first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    words.units.slice(0, 2).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    expect(stageUnlocked(p, sentences)).toBe(false);
+    p.stars[words.units[2].id] = { listen: 2 };
+    expect(stageUnlocked(p, sentences)).toBe(true);
+    const seen: string[] = [];
+    for (let k = 0; k < 4; k++) {
+      const u = frontierUnit(p)!;
+      seen.push(u.stageId);
+      p.stars[u.id] = { listen: 2 };
+    }
+    expect(seen).toEqual(['sentences', 'words', 'sentences', 'words']);
+  });
+
+  it('letters open only after the sentences stage', () => {
     const p = newProfile('x', '🐱');
     first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
-    words.units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
-    expect(stageUnlocked(p, getStage('sentences'))).toBe(true);
+    words.units.slice(0, 3).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    getStage('sentences').units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    expect(stageUnlocked(p, letters)).toBe(true);
+    expect(stageUnlocked(p, getStage('conversation'))).toBe(true);
   });
 
   it('little-ones mode only for first-steps words', () => {
