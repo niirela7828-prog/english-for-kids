@@ -10,13 +10,15 @@ import { speakHe } from '../lib/speech';
 import { streak, todayKey } from '../lib/util';
 import { APP_VERSION } from '../version';
 
-// positions of the 4 stations along the winding path (percent of the map box)
+// positions of the 5 stations along the winding path (percent of the map box)
 const SPOTS = [
-  { x: 22, y: 84 },
-  { x: 74, y: 64 },
-  { x: 28, y: 40 },
-  { x: 72, y: 15 },
+  { x: 24, y: 82 },
+  { x: 72, y: 65 },
+  { x: 28, y: 48 },
+  { x: 72, y: 31 },
+  { x: 30, y: 16 },
 ];
+const PATH = 'M24 95 C 24 76, 72 80, 72 65 S 28 60, 28 48 S 72 43, 72 31 S 30 26, 30 12';
 
 export function MapScreen() {
   const { p } = useProfile();
@@ -28,10 +30,15 @@ export function MapScreen() {
     <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-3 px-3 pb-6 pt-3">
       {/* top bar */}
       <div className="flex items-center gap-2">
-        <span className="emoji grid h-16 w-16 place-items-center rounded-full bg-white text-5xl shadow">{p.avatar}</span>
-        <span className="text-3xl font-bold text-violet-900">{p.name}</span>
+        <span className="emoji grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-4xl shadow sm:h-16 sm:w-16 sm:text-5xl">{p.avatar}</span>
+        <span className="min-w-0 truncate text-2xl font-bold text-violet-900 sm:text-3xl">{p.name}</span>
         <span className="flex-1" />
-        <XPBar xp={p.xp} />
+        <span className="hidden sm:block">
+          <XPBar xp={p.xp} />
+        </span>
+        <span className="sm:hidden">
+          <XPBar xp={p.xp} compact />
+        </span>
         {st > 0 && <span className="rounded-full bg-orange-100 px-3 py-1 text-2xl font-bold text-orange-600 shadow-sm">🔥 {st}</span>}
         <Coins n={p.coins} />
       </div>
@@ -55,14 +62,14 @@ export function MapScreen() {
       <div className="relative w-full overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 shadow-inner" style={{ aspectRatio: '3 / 4', maxHeight: '70vh', marginInline: 'auto' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path
-            d="M22 92 C 22 75, 74 80, 74 64 S 28 55, 28 40 S 72 30, 72 12"
+            d={PATH}
             stroke="#fde68a"
             strokeWidth="7"
             fill="none"
             strokeLinecap="round"
           />
           <path
-            d="M22 92 C 22 75, 74 80, 74 64 S 28 55, 28 40 S 72 30, 72 12"
+            d={PATH}
             stroke="#f59e0b"
             strokeWidth="0.8"
             strokeDasharray="2 3"
@@ -72,9 +79,9 @@ export function MapScreen() {
         {/* decorations */}
         <span className="emoji absolute left-[6%] top-[55%] text-4xl">🌳</span>
         <span className="emoji absolute right-[8%] top-[42%] text-4xl">🌷</span>
-        <span className="emoji absolute left-[45%] top-[4%] text-4xl">🏰</span>
-        <span className="emoji absolute right-[5%] top-[85%] text-4xl">🍄</span>
-        <span className="emoji absolute left-[48%] top-[25%] text-3xl">☁️</span>
+        <span className="emoji absolute right-[10%] top-[6%] text-4xl">🏰</span>
+        <span className="emoji absolute right-[10%] top-[86%] text-4xl">🍄</span>
+        <span className="emoji absolute left-[46%] top-[20%] text-3xl">☁️</span>
         <span className="emoji absolute left-[8%] top-[12%] text-3xl">🌈</span>
 
         {/* Pufu stands at the current station */}
@@ -102,7 +109,7 @@ export function MapScreen() {
               onClick={() => {
                 if (!open) {
                   sfx.oops();
-                  speakHe('השלב הזה עוד נעול. צריך שני כוכבים בכל התחנות של השלב הקודם');
+                  speakHe('השלב הזה עוד נעול. קודם מסיימים את התחנות של השלב הקודם');
                   return;
                 }
                 sfx.tap();

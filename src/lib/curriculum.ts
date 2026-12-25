@@ -2,13 +2,32 @@ import lettersData from '../data/letters.json';
 import wordsData from '../data/words.json';
 import sentencesData from '../data/sentences.json';
 import convData from '../data/conversation.json';
+import firstData from '../data/firststeps.json';
 import type { Item, Stage, Unit, GameId } from './types';
+
+/** For little ones who know no English yet: 3 picture words per station, all by ear. */
+const firstStage: Stage = {
+  id: 'first',
+  title: 'צעדים ראשונים',
+  emoji: '🐣',
+  color: '#a78bfa',
+  units: firstData.units.map((u) => ({
+    id: `first-${u.id}`,
+    stageId: 'first',
+    title: u.title,
+    emoji: u.emoji,
+    easy: true,
+    games: ['listen', 'memory', 'moles'] as GameId[],
+    items: u.words.map((w): Item => ({ id: `F-${u.id}-${w.en}`, kind: 'word', ...w })),
+  })),
+};
 
 const letterById = new Map(lettersData.letters.map((l) => [l.letter, l]));
 
 const lettersStage: Stage = {
   id: 'letters',
   title: 'אותיות',
+  requires: 'first',
   emoji: '🔤',
   color: '#f472b6',
   units: lettersData.groups.map((group, i) => ({
@@ -37,6 +56,7 @@ const lettersStage: Stage = {
 const wordsStage: Stage = {
   id: 'words',
   title: 'מילים ראשונות',
+  requires: 'first',
   emoji: '🧸',
   color: '#60a5fa',
   units: wordsData.topics.map((t) => ({
@@ -52,6 +72,7 @@ const wordsStage: Stage = {
 const sentencesStage: Stage = {
   id: 'sentences',
   title: 'משפטים קצרים',
+  requires: 'words',
   emoji: '💬',
   color: '#34d399',
   units: sentencesData.units.map((u) => ({
@@ -67,6 +88,7 @@ const sentencesStage: Stage = {
 const convStage: Stage = {
   id: 'conversation',
   title: 'שיחה וסיפורים',
+  requires: 'sentences',
   emoji: '📖',
   color: '#fbbf24',
   units: [
@@ -90,13 +112,17 @@ const convStage: Stage = {
   ],
 };
 
-export const STAGES: Stage[] = [lettersStage, wordsStage, sentencesStage, convStage];
+// Order on the map. Words come before letters: little ones learn by ear and pictures first.
+export const STAGES: Stage[] = [firstStage, wordsStage, lettersStage, sentencesStage, convStage];
 export const ALL_UNITS: Unit[] = STAGES.flatMap((s) => s.units);
 export const ITEMS: Map<string, Item> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, i] as const)));
 export const UNIT_OF_ITEM: Map<string, Unit> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, u] as const)));
 
 export const getStage = (id: string) => STAGES.find((s) => s.id === id)!;
 export const getUnit = (id: string) => ALL_UNITS.find((u) => u.id === id)!;
+
+/** A round is "easy" (little-ones mode) when all its words come from first-steps stations. */
+export const isEasyPool = (pool: Item[]) => pool.length > 0 && pool.every((it) => UNIT_OF_ITEM.get(it.id)?.easy);
 
 export interface GameMeta {
   id: GameId;

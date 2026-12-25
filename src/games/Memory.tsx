@@ -10,8 +10,8 @@ interface Card {
   face: 'text' | 'pic';
 }
 
-/** זיכרון – flip cards to find word ↔ picture pairs (letters: capital ↔ small letter). */
-export default function Memory({ targets, report, onDone }: GameProps) {
+/** זיכרון – flip cards to find word ↔ picture pairs (letters: capital ↔ small letter; little ones: picture ↔ picture). */
+export default function Memory({ targets, easy, report, onDone }: GameProps) {
   const cards = useMemo<Card[]>(
     () => shuffle(targets.flatMap((_, q) => [{ key: `${q}t`, q, face: 'text' as const }, { key: `${q}p`, q, face: 'pic' as const }])),
     [targets],
@@ -58,7 +58,8 @@ export default function Memory({ targets, report, onDone }: GameProps) {
           {f === 'text' ? it.en : it.lower}
         </span>
       );
-    return f === 'text' ? (
+    // little ones can't read yet: find two identical pictures (and hear the word)
+    return f === 'text' && !easy ? (
       <span dir="ltr" className="en px-1 text-2xl font-bold text-slate-800 sm:text-3xl">{it.en}</span>
     ) : (
       <span className="emoji text-6xl">{it.emoji}</span>

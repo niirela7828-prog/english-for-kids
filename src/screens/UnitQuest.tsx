@@ -10,6 +10,12 @@ export function planUnitQuest(p: Profile, u: Unit): Step[] {
   const steps: Step[] = [];
   if (!p.learned[u.id]) steps.push({ type: 'learn', unit: u });
   const stars = (g: GameId) => p.stars[u.id]?.[g] ?? 0;
+  if (u.easy) {
+    // little ones: a short adventure – "listen & choose" and one more game
+    const other = (['memory', 'moles'] as GameId[]).sort((a, b) => stars(a) - stars(b) || Math.random() - 0.5)[0];
+    (['listen', other] as GameId[]).forEach((g) => steps.push({ type: 'game', game: g, pool: u.items, unitId: u.id }));
+    return steps;
+  }
   let games = shuffle(u.games)
     .sort((a, b) => stars(a) - stars(b))
     .slice(0, 3);

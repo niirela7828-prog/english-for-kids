@@ -13,7 +13,7 @@ interface Pop {
 const HOLES = 6;
 
 /** אוגרים במחבוא – hamsters pop out of holes holding pictures; tap the one you heard. Missing costs nothing. */
-export default function Moles({ pool, targets, level, report, onDone }: GameProps) {
+export default function Moles({ pool, targets, level, easy, report, onDone }: GameProps) {
   const [q, setQ] = useState(0);
   const [holes, setHoles] = useState<(Pop | null)[]>(Array(HOLES).fill(null));
   const target = targets[q];
@@ -27,14 +27,14 @@ export default function Moles({ pool, targets, level, report, onDone }: GameProp
     solved.current = false;
     sinceTarget.current = 1; // the first pop is likely the target
     setHoles(Array(HOLES).fill(null));
-    const say = setTimeout(() => speakItem(target), 350);
+    const say = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
     const choices = distractors(pool, target, choicesFor(level) + 1);
     const timers: number[] = [];
 
     const spawn = () => {
       if (solved.current) return;
       const lv = levelRef.current;
-      const upMs = lv <= 1 ? 3400 : lv === 2 ? 2800 : 2200;
+      const upMs = easy ? 4800 : lv <= 1 ? 3400 : lv === 2 ? 2800 : 2200;
       const maxUp = lv <= 1 ? 2 : 3;
       setHoles((hs) => {
         const empty = hs.map((h, i) => (h ? -1 : i)).filter((i) => i >= 0);
@@ -55,7 +55,7 @@ export default function Moles({ pool, targets, level, report, onDone }: GameProp
       });
     };
     timers.push(window.setTimeout(spawn, 700));
-    const iv = window.setInterval(spawn, level <= 1 ? 1500 : 1100);
+    const iv = window.setInterval(spawn, easy ? 1900 : level <= 1 ? 1500 : 1100);
     return () => {
       clearTimeout(say);
       clearInterval(iv);

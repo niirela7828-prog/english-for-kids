@@ -8,6 +8,8 @@ export interface GameProps {
   level: number;
   /** report an attempt on question `q` (index into targets). First report per question decides accuracy. */
   report: (q: number, correct: boolean) => void;
+  /** little-ones mode: everything by ear and pictures, extra hints */
+  easy?: boolean;
   /** finished all questions; optional accuracy override (e.g. memory game) */
   onDone: (accuracy?: number) => void;
 }

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { GameId, Item } from '../lib/types';
-import { GAMES, buildable } from '../lib/curriculum';
+import { GAMES, buildable, isEasyPool } from '../lib/curriculum';
 import { useProfile } from '../lib/store';
 import { pickTargets, updateStat } from '../lib/srs';
 import { sfx } from '../lib/sounds';
@@ -34,7 +34,8 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
 };
 
 /** How many questions each game asks (5–8). */
-function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<typeof pickTargets>[2]): Item[] {
+function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<typeof pickTargets>[2], easy = false): Item[] {
+  if (easy) return pickTargets(pool, Math.min(game === 'memory' ? 3 : 4, game === 'memory' ? pool.length : 4), p);
   switch (game) {
     case 'memory':
       return pickTargets(pool, Math.min(level <= 1 ? 3 : level === 2 ? 4 : 6, pool.length), p);
@@ -106,8 +107,10 @@ function Round({
   update: ReturnType<typeof useProfile>['update'];
 }) {
   const { p } = useProfile();
-  const [level, setLevel] = useState(p.level);
-  const targets = useMemo(() => makeTargets(game, pool, p.level, p), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // little-ones mode (first-steps words): always 2 choices, short rounds, spoken instructions
+  const easy = useMemo(() => isEasyPool(pool), [pool]);
+  const [level, setLevel] = useState(easy ? 1 : p.level);
+  const targets = useMemo(() => makeTargets(game, pool, easy ? 1 : p.level, p, easy), []); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(new Map<number, boolean>());
   const solved = useRef(new Set<number>());
   const streak = useRef({ right: 0, wrong: 0 });
@@ -139,9 +142,11 @@ function Round({
       const isFirst = !first.current.has(q);
       if (isFirst) {
         first.current.set(q, correct);
-        // adaptive difficulty
+        // adaptive difficulty (not in little-ones mode, which always stays at 2 choices)
         const s = streak.current;
-        if (correct) {
+        if (easy) {
+          s.right = s.wrong = 0;
+        } else if (correct) {
           s.right++;
           s.wrong = 0;
           if (s.right >= 5) {
@@ -204,7 +209,7 @@ function Round({
           xp: prof.xp + xpRef.current,
           coins: prof.coins + coins,
           gamesPlayed: prof.gamesPlayed + 1,
-          level,
+          level: easy ? prof.level : level,
           days: prof.days.includes(d) ? prof.days : [...prof.days, d],
           stars: unitId
             ? { ...prof.stars, [unitId]: { ...prof.stars[unitId], [game]: Math.max(stars, prof.stars[unitId]?.[game] ?? 0) } }
@@ -241,7 +246,7 @@ function Round({
 
   return (
     <div className="flex flex-col gap-4 px-3 pt-2">
-      <Instruction text={GAMES[game].instruction(kind)} />
+      <Instruction text={easy && game === 'memory' ? 'הפכי קלפים ומצאי שתי תמונות שוות' : GAMES[game].instruction(kind)} auto={easy} />
       <div className="relative flex items-center justify-center gap-3">
         <ProgressDots done={doneCount} total={targets.length} />
         {combo >= 2 && (
@@ -250,7 +255,7 @@ function Round({
           </span>
         )}
       </div>
-      <Game pool={pool} targets={targets} level={level} report={report} onDone={onDone} />
+      <Game pool={pool} targets={targets} level={level} easy={easy} report={report} onDone={onDone} />
 
       <div className="pointer-events-none fixed bottom-2 right-2 z-20">
         <MascotSays text={bubble?.text} mood={bubble?.mood ?? 'happy'} size={80} />
