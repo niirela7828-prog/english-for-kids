@@ -8,6 +8,7 @@ import { SpeakHeButton } from '../components/Speak';
 import { sfx } from '../lib/sounds';
 import { speakHe } from '../lib/speech';
 import { streak, todayKey } from '../lib/util';
+import { APP_VERSION } from '../version';
 
 // positions of the 4 stations along the winding path (percent of the map box)
 const SPOTS = [
@@ -150,6 +151,9 @@ export function MapScreen() {
       <div className="flex justify-center">
         <SpeakHeButton text={`שלום ${p.name}! בחרי תחנה במפה, או צאי להרפתקת היום`} />
       </div>
+      <p className="text-center text-xs text-slate-400" dir="ltr">
+        גרסה {APP_VERSION}
+      </p>
     </div>
   );
 }
