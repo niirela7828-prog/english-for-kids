@@ -4,7 +4,7 @@ import { getUnit } from '../lib/curriculum';
 import type { Item, Unit } from '../lib/types';
 import { Coins, ProgressDots, TopBar } from '../components/ui';
 import { EnText, Instruction, PlayButtons } from '../components/Speak';
-import { speakEn } from '../lib/speech';
+import { speakEn, speakHe } from '../lib/speech';
 import { sfx } from '../lib/sounds';
 import { confetti } from '../components/Confetti';
 import { MascotSays } from '../components/Mascot';
@@ -19,10 +19,17 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
   const it = items[i];
   const last = i === items.length - 1;
 
+  // little ones hear: "dog" → "כלב" → "dog" (the first card waits for the spoken instruction)
+  const sayCard = (queue = false) => {
+    if (!unit.easy) return speakEn(cardSpeech(it), { queue });
+    speakEn(it.en, { queue });
+    speakHe(it.he, { queue: true });
+    speakEn(it.en, { queue: true });
+  };
   useEffect(() => {
-    const t = setTimeout(() => speakEn(cardSpeech(it)), 300);
+    const t = setTimeout(() => sayCard(unit.easy && i === 0), 300);
     return () => clearTimeout(t);
-  }, [it]);
+  }, [it]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = () => {
     sfx.win();
@@ -33,7 +40,10 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-3">
-      <Instruction text={unit.story ? 'הקשיבי לסיפור. הקישי על המשפט כדי לשמוע שוב' : 'הקשיבי וחזרי אחריי בקול'} />
+      <Instruction
+        text={unit.story ? 'הקשיבי לסיפור. הקישי על המשפט כדי לשמוע שוב' : unit.easy ? 'בואי נכיר חברים חדשים! הקשיבי וחזרי אחריי בקול' : 'הקשיבי וחזרי אחריי בקול'}
+        auto={unit.easy}
+      />
       <ProgressDots done={i + 1} total={items.length} />
       <div key={it.id} className="card flex w-full animate-pop flex-col items-center gap-3 p-4">
         {it.kind === 'letter' ? (
@@ -46,7 +56,7 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
           </>
         ) : (
           <>
-            <span className="emoji text-[6.5rem] leading-none" role="button" onClick={() => speakEn(it.en)}>
+            <span className={`emoji leading-none ${unit.easy ? 'text-[9rem]' : 'text-[6.5rem]'}`} role="button" onClick={() => sayCard()}>
               {it.emoji}
             </span>
             <EnText text={it.en} tr={it.tr} he={it.he} className={it.kind === 'word' ? 'text-7xl' : 'text-5xl text-center'} />

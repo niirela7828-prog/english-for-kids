@@ -2,31 +2,59 @@ import { describe, expect, it } from 'vitest';
 import { newProfile } from '../lib/store';
 import { pickTargets, updateStat, reviewItems } from '../lib/srs';
 import { frontierUnit, stageUnlocked, unitUnlocked, accuracyToStars } from '../lib/progress';
-import { STAGES } from '../lib/curriculum';
+import { STAGES, getStage, isEasyPool } from '../lib/curriculum';
 import { streak, todayKey } from '../lib/util';
 
 describe('progression', () => {
-  it('starts with only the first letters unit open', () => {
+  const first = getStage('first');
+  const words = getStage('words');
+  const letters = getStage('letters');
+
+  it('starts with the first-steps stage for little ones', () => {
     const p = newProfile('x', '🐱');
-    expect(unitUnlocked(p, STAGES[0].units[0])).toBe(true);
-    expect(unitUnlocked(p, STAGES[0].units[1])).toBe(false);
-    expect(stageUnlocked(p, STAGES[1])).toBe(false);
-    expect(frontierUnit(p)?.id).toBe('letters-1');
+    expect(STAGES[0].id).toBe('first');
+    expect(unitUnlocked(p, first.units[0])).toBe(true);
+    expect(unitUnlocked(p, first.units[1])).toBe(false);
+    expect(stageUnlocked(p, words)).toBe(false);
+    expect(stageUnlocked(p, letters)).toBe(false);
+    expect(frontierUnit(p)?.id).toBe(first.units[0].id);
   });
 
-  it('2 stars opens the next unit, 1 star does not', () => {
+  it('first-steps stations pass with 1 star', () => {
     const p = newProfile('x', '🐱');
-    p.stars['letters-1'] = { listen: 1 };
-    expect(unitUnlocked(p, STAGES[0].units[1])).toBe(false);
-    p.stars['letters-1'] = { listen: 1, match: 2 };
-    expect(unitUnlocked(p, STAGES[0].units[1])).toBe(true);
+    p.stars[first.units[0].id] = { listen: 1 };
+    expect(unitUnlocked(p, first.units[1])).toBe(true);
   });
 
-  it('next stage opens after the whole previous stage has 2+ stars', () => {
+  it('words and letters both open after first steps; then words go first', () => {
     const p = newProfile('x', '🐱');
-    STAGES[0].units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
-    expect(stageUnlocked(p, STAGES[1])).toBe(true);
+    first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    expect(stageUnlocked(p, words)).toBe(true);
+    expect(stageUnlocked(p, letters)).toBe(true);
+    expect(stageUnlocked(p, getStage('sentences'))).toBe(false);
     expect(frontierUnit(p)?.id).toBe('words-colors');
+  });
+
+  it('other stations still need 2 stars', () => {
+    const p = newProfile('x', '🐱');
+    first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    p.stars['words-colors'] = { listen: 1 };
+    expect(unitUnlocked(p, words.units[1])).toBe(false);
+    p.stars['words-colors'] = { listen: 1, match: 2 };
+    expect(unitUnlocked(p, words.units[1])).toBe(true);
+  });
+
+  it('sentences open after the whole words stage has 2+ stars', () => {
+    const p = newProfile('x', '🐱');
+    first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    words.units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    expect(stageUnlocked(p, getStage('sentences'))).toBe(true);
+  });
+
+  it('little-ones mode only for first-steps words', () => {
+    expect(isEasyPool(first.units[0].items)).toBe(true);
+    expect(isEasyPool([...first.units[0].items, ...words.units[0].items])).toBe(false);
+    expect(isEasyPool(words.units[0].items)).toBe(false);
   });
 
   it('maps accuracy to stars', () => {
@@ -46,7 +74,7 @@ describe('spaced repetition', () => {
 
   it('prefers words with mistakes', () => {
     const p = newProfile('x', '🐱');
-    const items = STAGES[1].units[2].items;
+    const items = getStage('words').units[2].items;
     items.forEach((i) => (p.words[i.id] = { c: 5, w: 0, box: 4, due: Date.now() + 1e9 }));
     p.words[items[3].id] = { c: 0, w: 5, box: 0, due: 0 };
     let hits = 0;
@@ -57,7 +85,7 @@ describe('spaced repetition', () => {
 
   it('repeats items without back-to-back duplicates when the pool is small', () => {
     const p = newProfile('x', '🐱');
-    const t = pickTargets(STAGES[0].units[2].items, 6, p);
+    const t = pickTargets(getStage('letters').units[2].items, 6, p);
     expect(t.length).toBe(6);
     t.forEach((it, i) => i && expect(it.id).not.toBe(t[i - 1].id));
   });

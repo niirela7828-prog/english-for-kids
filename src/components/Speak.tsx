@@ -27,8 +27,11 @@ export function SpeakHeButton({ text, className = '' }: { text: string; classNam
   );
 }
 
-/** A Hebrew instruction line with a speaker. */
-export function Instruction({ text, children }: { text: string; children?: ReactNode }) {
+/** A Hebrew instruction line with a speaker. `auto` reads it aloud once (for kids who can't read yet). */
+export function Instruction({ text, auto = false, children }: { text: string; auto?: boolean; children?: ReactNode }) {
+  useEffect(() => {
+    if (auto) speakHe(text);
+  }, [auto, text]);
   return (
     <div className="flex items-center justify-center gap-3 px-2">
       <SpeakHeButton text={text} />

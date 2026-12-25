@@ -5,7 +5,7 @@ import { frontierUnit, unitPassed } from '../lib/progress';
 import { reviewItems } from '../lib/srs';
 import { DAILY_BONUS, newBadges } from '../lib/rewards';
 import type { Profile } from '../lib/types';
-import { pick, todayKey } from '../lib/util';
+import { pick, shuffle, todayKey } from '../lib/util';
 import { Quest, type Step } from './Quest';
 
 /** ~10 minutes: new material from the current station + spaced review of older words. */
@@ -16,6 +16,14 @@ function planLesson(p: Profile): Step[] {
 
   if (!p.learned[cur.id]) steps.push({ type: 'learn', unit: cur });
   steps.push({ type: 'game', game: cur.games[0], pool: cur.items, unitId: cur.id });
+
+  if (cur.easy) {
+    // little ones: short – the new station, a review of earlier first-steps words, one more game
+    const old = passed.filter((u) => u.easy).flatMap((u) => u.items);
+    if (old.length >= 3) steps.push({ type: 'game', game: 'listen', pool: [...cur.items, ...shuffle(old).slice(0, 6)], review: true });
+    steps.push({ type: 'game', game: pick(['memory', 'moles'] as const), pool: cur.items, unitId: cur.id });
+    return steps;
+  }
 
   // Review: words that were hard or are due, from stations already passed (same kind → fair distractors)
   const seen = passed.flatMap((u) => u.items).filter((i) => p.words[i.id]);

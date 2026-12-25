@@ -30,6 +30,8 @@ export interface Unit {
   items: Item[];
   games: GameId[];
   story?: boolean;
+  /** first-steps stations for little ones: 2 choices, short games, 1 star is enough */
+  easy?: boolean;
 }
 
 export interface Stage {
@@ -38,6 +40,8 @@ export interface Stage {
   emoji: string;
   color: string;
   units: Unit[];
+  /** id of the stage that must be finished first (none = open from the start) */
+  requires?: string;
 }
 
 export interface WordStat {

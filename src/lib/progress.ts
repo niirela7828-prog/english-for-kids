@@ -1,17 +1,15 @@
 import type { Profile, Stage, Unit } from './types';
-import { STAGES } from './curriculum';
+import { STAGES, getStage } from './curriculum';
 
 export const PASS_STARS = 2;
 
 export const unitBest = (p: Profile, u: Unit) => Math.max(0, ...Object.values(p.stars[u.id] ?? {}));
-export const unitPassed = (p: Profile, u: Unit) => unitBest(p, u) >= PASS_STARS;
+/** First-steps stations pass with any finished game (1 star) – never block a 4-year-old. */
+export const unitPassed = (p: Profile, u: Unit) => unitBest(p, u) >= (u.easy ? 1 : PASS_STARS);
 export const stageComplete = (p: Profile, s: Stage) => s.units.every((u) => unitPassed(p, u));
 
-/** A stage opens only after every unit of the previous stage has 2+ stars. */
-export const stageUnlocked = (p: Profile, s: Stage) => {
-  const i = STAGES.indexOf(s);
-  return i <= 0 || stageComplete(p, STAGES[i - 1]);
-};
+/** A stage opens once the stage it requires is complete (letters and words both open after first steps). */
+export const stageUnlocked = (p: Profile, s: Stage) => !s.requires || stageComplete(p, getStage(s.requires));
 
 /** Inside a stage, units open one after another (2+ stars on the previous unit). */
 export const unitUnlocked = (p: Profile, u: Unit) => {

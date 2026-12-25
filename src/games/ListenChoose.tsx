@@ -5,10 +5,11 @@ import { PlayButtons } from '../components/Speak';
 import { sayText } from './common';
 
 /** שמעי ובחרי – hear a word, tap the right picture. */
-export default function ListenChoose({ pool, targets, level, report, onDone }: GameProps) {
+export default function ListenChoose({ pool, targets, level, easy, report, onDone }: GameProps) {
   const [q, setQ] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
+  const [idleHint, setIdleHint] = useState(false);
   const target = targets[q];
 
   const options = useMemo(
@@ -18,9 +19,21 @@ export default function ListenChoose({ pool, targets, level, report, onDone }: G
   );
 
   useEffect(() => {
-    const t = setTimeout(() => speakItem(target), 350);
+    // little ones: the first word waits for the spoken instruction (queued after it)
+    const t = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
     return () => clearTimeout(t);
-  }, [target]);
+  }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // little ones: if she waits, the right picture starts to glow and the word is said again
+  useEffect(() => {
+    setIdleHint(false);
+    if (!easy || solved) return;
+    const t = setTimeout(() => {
+      setIdleHint(true);
+      speakItem(target);
+    }, q === 0 ? 9000 : 6000);
+    return () => clearTimeout(t);
+  }, [easy, q, solved, wrong.length, target]);
 
   const choose = (it: typeof target) => {
     if (solved || wrong.includes(it.id)) return;
@@ -43,7 +56,7 @@ export default function ListenChoose({ pool, targets, level, report, onDone }: G
     }
   };
 
-  const showHint = wrong.length >= (level <= 2 ? 1 : 2);
+  const showHint = idleHint || wrong.length >= (easy || level <= 2 ? 1 : 2);
   const cols = options.length <= 2 ? 'grid-cols-2' : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4';
 
   return (
@@ -62,7 +75,7 @@ export default function ListenChoose({ pool, targets, level, report, onDone }: G
               } ${isWrong ? 'animate-wiggle opacity-40' : ''} ${showHint && !solved && it.id === target.id ? 'animate-glow' : ''}`}
             >
               <Picture item={it} className={it.kind === 'letter' ? 'text-8xl' : 'text-8xl sm:text-9xl'} />
-              {level === 1 && it.kind !== 'letter' && it.kind === 'word' && (
+              {level === 1 && !easy && it.kind === 'word' && (
                 <span dir="ltr" className="en text-2xl text-slate-400">{it.en}</span>
               )}
             </button>

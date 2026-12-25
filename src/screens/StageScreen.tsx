@@ -26,7 +26,7 @@ export function StageScreen({ stageId }: { stageId: string }) {
                 onClick={() => {
                   if (!open) {
                     sfx.oops();
-                    speakHe('קודם צריך שני כוכבים בתחנה הקודמת');
+                    speakHe(u.easy ? 'קודם משחקים בתחנה הקודמת' : 'קודם צריך שני כוכבים בתחנה הקודמת');
                     return;
                   }
                   sfx.tap();
