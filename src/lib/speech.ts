@@ -8,6 +8,7 @@ const synth: SpeechSynthesis | undefined = typeof window !== 'undefined' ? windo
 let voices: SpeechSynthesisVoice[] = [];
 let enVoice: SpeechSynthesisVoice | null = null;
 let heVoice: SpeechSynthesisVoice | null = null;
+let arVoice: SpeechSynthesisVoice | null = null;
 const listeners = new Set<Listener>();
 
 export const EN_RATE = 0.8;
@@ -40,6 +41,9 @@ function pickVoices() {
     voices.find((v) => /^(he|iw)([-_]|$)/i.test(v.lang) && v.localService) ??
     voices.find((v) => /^(he|iw)([-_]|$)/i.test(v.lang)) ??
     null;
+  const ar = voices.filter((v) => /^ar([-_]|$)/i.test(v.lang));
+  arVoice =
+    ar.find((v) => /google/i.test(v.name)) ?? ar.find((v) => v.localService) ?? ar[0] ?? null;
   listeners.forEach((l) => l());
 }
 
@@ -55,6 +59,8 @@ export const speechSupported = () => !!synth;
 export const hasHebrewVoice = () => !!heVoice;
 export const englishVoiceName = () => enVoice?.name ?? null;
 export const hebrewVoiceName = () => heVoice?.name ?? null;
+export const hasArabicVoice = () => !!arVoice;
+export const arabicVoiceName = () => arVoice?.name ?? null;
 
 export function onVoicesChanged(l: Listener) {
   listeners.add(l);
@@ -188,8 +194,17 @@ if (synth && typeof document !== 'undefined') {
   });
 }
 
-export function speakEn(text: string, opts: SpeakOpts & { slow?: boolean } = {}) {
-  say(text, 'en-US', enVoice, { ...opts, rate: opts.rate ?? (opts.slow ? SLOW_RATE : EN_RATE) });
+/** The language being learned – `speakEn` speaks it (English, or Arabic when she learns Arabic). */
+let target: 'en' | 'ar' = 'en';
+export const setTargetLang = (l: 'en' | 'ar') => {
+  target = l;
+};
+
+/** Speaks learning content in the language being learned (`lang` overrides). Slow = turtle button. */
+export function speakEn(text: string, opts: SpeakOpts & { slow?: boolean; lang?: 'en' | 'ar' } = {}) {
+  const rate = opts.rate ?? (opts.slow ? SLOW_RATE : EN_RATE);
+  if ((opts.lang ?? target) === 'ar') say(text, 'ar-SA', arVoice, { ...opts, rate });
+  else say(text, 'en-US', enVoice, { ...opts, rate });
 }
 
 let hebrewEnabled = true;

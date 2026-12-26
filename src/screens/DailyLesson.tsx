@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useProfile } from '../lib/store';
-import { ALL_UNITS } from '../lib/curriculum';
+import { unitsFor } from '../lib/curriculum';
 import { frontierUnit, unitPassed } from '../lib/progress';
 import { reviewItems } from '../lib/srs';
 import { DAILY_BONUS, newBadges } from '../lib/rewards';
@@ -10,8 +10,9 @@ import { Quest, type Step } from './Quest';
 
 /** ~10 minutes: new material from the current station + spaced review of older words. */
 function planLesson(p: Profile): Step[] {
-  const passed = ALL_UNITS.filter((u) => unitPassed(p, u));
-  const cur = frontierUnit(p) ?? pick(ALL_UNITS);
+  const units = unitsFor(p.lang);
+  const passed = units.filter((u) => unitPassed(p, u));
+  const cur = frontierUnit(p) ?? pick(units);
   const steps: Step[] = [];
 
   if (!p.learned[cur.id]) steps.push({ type: 'learn', unit: cur });

@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { hasHebrewVoice, onVoicesChanged, speakEn, speakHe } from '../lib/speech';
 import { useStore } from '../lib/store';
 
+/** Arabic script? (direction, font and voice depend on it) */
+export const isArabic = (t: string) => /[\u0600-\u06FF]/.test(t);
+
 export function useHebrewVoice() {
   const [has, setHas] = useState(hasHebrewVoice());
   useEffect(() => onVoicesChanged(() => setHas(hasHebrewVoice())), []);
@@ -45,10 +48,10 @@ export function PlayButtons({ text, big = false }: { text: string; big?: boolean
   const size = big ? 'h-24 w-24 text-5xl' : 'h-16 w-16 text-3xl';
   return (
     <div className="flex items-center gap-3" dir="ltr">
-      <button aria-label="השמעה" onClick={() => speakEn(text)} className={`tap grid place-items-center rounded-full bg-violet-500 text-white shadow-lg ${size}`}>
+      <button aria-label="השמעה" onClick={() => speakEn(text, { lang: isArabic(text) ? 'ar' : 'en' })} className={`tap grid place-items-center rounded-full bg-violet-500 text-white shadow-lg ${size}`}>
         🔊
       </button>
-      <button aria-label="השמעה איטית" onClick={() => speakEn(text, { slow: true })} className={`tap grid place-items-center rounded-full bg-emerald-400 shadow-lg ${size}`}>
+      <button aria-label="השמעה איטית" onClick={() => speakEn(text, { slow: true, lang: isArabic(text) ? 'ar' : 'en' })} className={`tap grid place-items-center rounded-full bg-emerald-400 shadow-lg ${size}`}>
         🐢
       </button>
     </div>
@@ -74,10 +77,10 @@ export function EnText({
   return (
     <div className="flex flex-col items-center gap-1">
       <span
-        dir="ltr"
-        lang="en"
+        dir="auto"
+        lang={isArabic(text) ? 'ar' : 'en'}
         role={speak ? 'button' : undefined}
-        onClick={speak ? () => speakEn(text) : undefined}
+        onClick={speak ? () => speakEn(text, { lang: isArabic(text) ? 'ar' : 'en' }) : undefined}
         className={`en font-bold text-slate-800 ${className}`}
       >
         {text}

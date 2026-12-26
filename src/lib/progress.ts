@@ -1,5 +1,5 @@
 import type { Profile, Stage, Unit } from './types';
-import { STAGES, getStage } from './curriculum';
+import { getStage, stagesFor } from './curriculum';
 
 export const PASS_STARS = 2;
 
@@ -18,16 +18,16 @@ export const stageUnlocked = (p: Profile, s: Stage) => {
 
 /** Inside a stage, units open one after another (2+ stars on the previous unit). */
 export const unitUnlocked = (p: Profile, u: Unit) => {
-  const s = STAGES.find((st) => st.id === u.stageId)!;
+  const s = getStage(u.stageId);
   if (!stageUnlocked(p, s)) return false;
   const i = s.units.indexOf(u);
   return i <= 0 || unitPassed(p, s.units[i - 1]);
 };
 
-/** The next station of every open stage (stages in map order). */
+/** The next station of every open stage of the language she is learning (stages in map order). */
 export function frontierUnits(p: Profile): Unit[] {
   const out: Unit[] = [];
-  for (const s of STAGES) {
+  for (const s of stagesFor(p.lang)) {
     const u = s.units.find((x) => unitUnlocked(p, x) && !unitPassed(p, x));
     if (u) out.push(u);
   }
@@ -41,7 +41,7 @@ export function frontierUnits(p: Profile): Unit[] {
 export function frontierUnit(p: Profile): Unit | null {
   const cands = frontierUnits(p);
   if (cands.length <= 1) return cands[0] ?? null;
-  const stages = cands.map((u) => STAGES.find((s) => s.id === u.stageId)!);
+  const stages = cands.map((u) => getStage(u.stageId));
   const passed = stages.reduce((n, s) => n + s.units.filter((u) => unitPassed(p, u)).length, 0);
   return cands[passed % cands.length];
 }

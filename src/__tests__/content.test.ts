@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_UNITS, buildable, getStage } from '../lib/curriculum';
+import { ALL_UNITS, AR_STAGES, buildable, getStage } from '../lib/curriculum';
 
 describe('content', () => {
   it('has 26 letters in groups of 4–5', () => {
@@ -47,5 +47,22 @@ describe('content', () => {
 
   it('every word unit has enough words for "build the word"', () => {
     getStage('words').units.forEach((u) => expect(u.items.filter(buildable).length, u.id).toBeGreaterThanOrEqual(5));
+  });
+
+  it('Arabic: first steps (3 words), words and sentences – all in Arabic script, by ear and pictures', () => {
+    expect(AR_STAGES.map((s) => s.id)).toEqual(['ar-first', 'ar-words', 'ar-sentences']);
+    AR_STAGES[0].units.forEach((u) => {
+      expect(u.easy).toBe(true);
+      expect(u.items.length).toBe(3);
+    });
+    for (const s of AR_STAGES)
+      for (const u of s.units) {
+        expect(u.games, u.id).toEqual(['listen', 'moles', 'memory']);
+        for (const it of u.items) {
+          expect(it.lang, it.id).toBe('ar');
+          expect(it.en, it.id).toMatch(/[\u0600-\u06FF]/);
+          expect(it.tr, it.id).toMatch(/[\u05D0-\u05EA]/); // Hebrew transliteration
+        }
+      }
   });
 });
