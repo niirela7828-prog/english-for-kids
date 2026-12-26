@@ -11,6 +11,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
   const [solved, setSolved] = useState(false);
   const target = targets[q];
   const question = target.q!;
+  const lang = target.lang ?? 'en';
 
   const options = useMemo(
     () => shuffle([target, ...distractors(pool, target, Math.min(choicesFor(level), 3) - 1 + (level >= 3 ? 1 : 0))]),
@@ -19,7 +20,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
   );
 
   useEffect(() => {
-    const t = setTimeout(() => speakEn(question.en), 350);
+    const t = setTimeout(() => speakEn(question.en, { lang }), 350);
     return () => clearTimeout(t);
   }, [question.en]);
 
@@ -40,7 +41,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
     } else {
       setWrong((w) => [...w, id]);
       report(q, false);
-      speakEn(question.en, { queue: true });
+      speakEn(question.en, { queue: true, lang });
     }
   };
 
@@ -63,7 +64,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
             }`}
           >
             <span className="emoji text-5xl">{it.emoji}</span>
-            <span dir="ltr" className="en flex-1 text-left text-3xl font-bold text-slate-800">
+            <span dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} className="en flex-1 text-start text-3xl font-bold text-slate-800">
               {it.en}
             </span>
           </button>
