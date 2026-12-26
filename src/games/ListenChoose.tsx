@@ -76,7 +76,7 @@ export default function ListenChoose({ pool, targets, level, easy, report, onDon
             >
               <Picture item={it} className={it.kind === 'letter' ? 'text-8xl' : 'text-8xl sm:text-9xl'} />
               {level === 1 && !easy && it.kind === 'word' && (
-                <span dir="ltr" className="en text-2xl text-slate-400">{it.en}</span>
+                <span dir="auto" lang={it.lang ?? 'en'} className="en text-2xl text-slate-400">{it.en}</span>
               )}
             </button>
           );

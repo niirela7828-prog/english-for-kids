@@ -3,7 +3,8 @@ import wordsData from '../data/words.json';
 import sentencesData from '../data/sentences.json';
 import convData from '../data/conversation.json';
 import firstData from '../data/firststeps.json';
-import type { Item, Stage, Unit, GameId } from './types';
+import arData from '../data/arabic.json';
+import type { Item, Lang, Stage, Unit, GameId } from './types';
 
 /** For little ones who know no English yet: 3 picture words per station, all by ear. */
 const firstStage: Stage = {
@@ -116,11 +117,77 @@ const convStage: Stage = {
 
 // Order on the map: words and sentences first (by ear and pictures), letters come later.
 export const STAGES: Stage[] = [firstStage, wordsStage, sentencesStage, convStage, lettersStage];
-export const ALL_UNITS: Unit[] = STAGES.flatMap((s) => s.units);
+
+// ---------- Arabic: same path – first steps, words, sentences – all by ear and pictures ----------
+const arItem = (prefix: string, unitId: string, kind: Item['kind']) => (w: { en: string; he: string; tr: string; emoji: string }, i: number): Item => ({
+  id: `${prefix}-${unitId}-${i}`,
+  kind,
+  lang: 'ar',
+  ...w,
+});
+const AR_GAMES: GameId[] = ['listen', 'moles', 'memory'];
+
+export const AR_STAGES: Stage[] = [
+  {
+    id: 'ar-first',
+    lang: 'ar',
+    title: 'צעדים ראשונים',
+    emoji: '🐣',
+    color: '#a78bfa',
+    units: arData.first.map((u) => ({
+      id: `ar-first-${u.id}`,
+      stageId: 'ar-first',
+      title: u.title,
+      emoji: u.emoji,
+      easy: true,
+      games: AR_GAMES,
+      items: u.words.map(arItem('AF', u.id, 'word')),
+    })),
+  },
+  {
+    id: 'ar-words',
+    lang: 'ar',
+    title: 'מילים',
+    emoji: '🐴',
+    color: '#60a5fa',
+    requires: 'ar-first',
+    units: arData.words.map((u) => ({
+      id: `ar-words-${u.id}`,
+      stageId: 'ar-words',
+      title: u.title,
+      emoji: u.emoji,
+      games: AR_GAMES,
+      items: u.words.map(arItem('AW', u.id, 'word')),
+    })),
+  },
+  {
+    id: 'ar-sentences',
+    lang: 'ar',
+    title: 'משפטים',
+    emoji: '💬',
+    color: '#34d399',
+    requires: 'ar-words',
+    requiresCount: 2,
+    units: arData.sentences.map((u) => ({
+      id: `ar-sent-${u.id}`,
+      stageId: 'ar-sentences',
+      title: u.title,
+      emoji: u.emoji,
+      games: AR_GAMES,
+      items: u.sentences.map(arItem('AS', u.id, 'sentence')),
+    })),
+  },
+];
+
+/** The map of the language she is learning. */
+export const stagesFor = (lang: Lang = 'en'): Stage[] => (lang === 'ar' ? AR_STAGES : STAGES);
+export const ALL_STAGES: Stage[] = [...STAGES, ...AR_STAGES];
+export const unitsFor = (lang: Lang = 'en'): Unit[] => stagesFor(lang).flatMap((s) => s.units);
+export const ALL_UNITS: Unit[] = ALL_STAGES.flatMap((s) => s.units);
 export const ITEMS: Map<string, Item> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, i] as const)));
 export const UNIT_OF_ITEM: Map<string, Unit> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, u] as const)));
 
-export const getStage = (id: string) => STAGES.find((s) => s.id === id)!;
+export const getStage = (id: string) => ALL_STAGES.find((s) => s.id === id)!;
 export const getUnit = (id: string) => ALL_UNITS.find((u) => u.id === id)!;
 
 /** A round is "easy" (little-ones mode) when all its words come from first-steps stations. */

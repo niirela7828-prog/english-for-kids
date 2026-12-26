@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Profile, Settings } from './types';
 import { todayKey } from './util';
 import { setSoundsEnabled } from './sounds';
-import { setHebrewEnabled } from './speech';
+import { setHebrewEnabled, setTargetLang } from './speech';
 
 const KEY = 'efk-profile-v1';
 
@@ -28,6 +28,7 @@ export function newProfile(name: string, avatar: string): Profile {
     xp: 0,
     outfits: [],
     wearing: {},
+    lang: 'en',
     settings: { ...defaultSettings },
   };
 }
@@ -62,6 +63,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (profile) localStorage.setItem(KEY, JSON.stringify(profile));
     setSoundsEnabled(profile?.settings.sounds ?? true);
     setHebrewEnabled(profile?.settings.hebrewVoice ?? true);
+    setTargetLang(profile?.lang ?? 'en');
   }, [profile]);
 
   const update = useCallback((fn: (p: Profile) => Profile) => {

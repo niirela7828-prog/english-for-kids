@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newProfile } from '../lib/store';
 import { pickTargets, updateStat, reviewItems } from '../lib/srs';
 import { frontierUnit, stageUnlocked, unitUnlocked, accuracyToStars } from '../lib/progress';
-import { STAGES, getStage, isEasyPool } from '../lib/curriculum';
+import { STAGES, getStage, isEasyPool, stagesFor } from '../lib/curriculum';
 import { streak, todayKey } from '../lib/util';
 
 describe('progression', () => {
@@ -80,6 +80,28 @@ describe('progression', () => {
     expect(accuracyToStars(1)).toBe(3);
     expect(accuracyToStars(0.8)).toBe(2);
     expect(accuracyToStars(0.3)).toBe(1);
+  });
+});
+
+describe('two languages', () => {
+  it('new profiles learn English; Arabic has its own map and progress', () => {
+    const p = newProfile('x', '🐱');
+    expect(p.lang).toBe('en');
+    p.stars['first-animals1'] = { listen: 3 }; // English progress
+    p.lang = 'ar';
+    expect(stagesFor('ar')[0].id).toBe('ar-first');
+    expect(frontierUnit(p)?.id).toBe('ar-first-animals1');
+    expect(stageUnlocked(p, getStage('ar-words'))).toBe(false);
+    stagesFor('ar')[0].units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    expect(stageUnlocked(p, getStage('ar-words'))).toBe(true);
+    // switching back: English progress is still there
+    p.lang = 'en';
+    expect(frontierUnit(p)?.id).toBe('first-colors1');
+  });
+
+  it('Arabic first steps use little-ones mode', () => {
+    expect(isEasyPool(getStage('ar-first').units[0].items)).toBe(true);
+    expect(isEasyPool(getStage('ar-words').units[0].items)).toBe(false);
   });
 });
 

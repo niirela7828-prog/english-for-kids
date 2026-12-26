@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useStore, useProfile } from '../lib/store';
-import { ALL_UNITS, GAMES, ITEMS, STAGES } from '../lib/curriculum';
+import { ALL_UNITS, GAMES, ITEMS, stagesFor } from '../lib/curriculum';
 import { unitBest, stageUnlocked, unitUnlocked } from '../lib/progress';
 import { hardItems } from '../lib/srs';
 import { streak, todayKey } from '../lib/util';
-import { englishVoiceName, hebrewVoiceName, speakEn, speakHe, speechSupported } from '../lib/speech';
+import { arabicVoiceName, englishVoiceName, hebrewVoiceName, speakEn, speakHe, speechSupported } from '../lib/speech';
 import type { Settings } from '../lib/types';
 import { Stars, TopBar } from '../components/ui';
 import { sfx } from '../lib/sounds';
@@ -116,8 +116,9 @@ function Dashboard() {
       </section>
 
       <section className="rounded-3xl bg-white p-4 shadow">
-        <h2 className="mb-2 text-2xl font-bold">התקדמות לפי נושא</h2>
-        {STAGES.map((s) => (
+        <h2 className="mb-2 text-2xl font-bold">התקדמות לפי נושא – {p.lang === 'ar' ? 'ערבית' : 'אנגלית'}</h2>
+        <p className="mb-2 text-sm text-slate-500">מחליפים שפה בכפתור שבראש המפה. ההתקדמות בכל שפה נשמרת בנפרד.</p>
+        {stagesFor(p.lang).map((s) => (
           <div key={s.id} className="mb-3">
             <h3 className="text-xl font-bold" style={{ color: s.color }}>
               {s.emoji} {s.title} {stageUnlocked(p, s) ? '' : '🔒'}
@@ -150,9 +151,9 @@ function Dashboard() {
         ) : (
           <div className="grid gap-1">
             {hard.map(({ item, stat }) => (
-              <button key={item.id} onClick={() => speakEn(item.en)} className="flex items-center gap-3 rounded-xl bg-rose-50 px-3 py-2 text-right">
+              <button key={item.id} onClick={() => speakEn(item.en, { lang: item.lang ?? 'en' })} className="flex items-center gap-3 rounded-xl bg-rose-50 px-3 py-2 text-right">
                 <span className="emoji text-2xl">{item.emoji}</span>
-                <span dir="ltr" className="en text-xl font-bold">{item.en}</span>
+                <span dir="auto" lang={item.lang ?? 'en'} className="en text-xl font-bold">{item.en}</span>
                 <span className="flex-1 text-slate-500">{item.he}</span>
                 <span className="text-sm">✅ {stat.c} · ❌ {stat.w}</span>
               </button>
@@ -172,7 +173,7 @@ function Dashboard() {
             <>
               <div>
                 קול אנגלית: <b dir="ltr">{englishVoiceName() ?? 'ברירת מחדל של המכשיר'}</b>{' '}
-                <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => speakEn('Hello! I can speak English.')}>
+                <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => speakEn('Hello! I can speak English.', { lang: 'en' })}>
                   🔊 בדיקה
                 </button>
               </div>
@@ -188,6 +189,20 @@ function Dashboard() {
           ) : (
             'הדפדפן הזה לא תומך בהקראה. מומלץ Chrome או Safari.'
           )}
+          <div className="mt-1">
+            קול ערבית: <b>{arabicVoiceName() ?? 'לא נמצא במכשיר'}</b>{' '}
+            {arabicVoiceName() && (
+              <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => speakEn('مرحبا! كيف حالك؟', { lang: 'ar' })}>
+                🔊 בדיקה
+              </button>
+            )}
+            {!arabicVoiceName() && (
+              <p className="mt-1 text-slate-500">
+                להוספת קול ערבית – אייפון/אייפד: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← ערבית, ומורידים קול. אנדרואיד: הגדרות ← נגישות ← פלט טקסט לדיבור ← מנוע
+                Google ← התקנת נתוני קול ← ערבית. אחר כך סוגרים ופותחים את האפליקציה.
+              </p>
+            )}
+          </div>
           <div className="mt-1">
             צלילים:{' '}
             <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => sfx.correct()}>

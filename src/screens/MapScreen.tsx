@@ -1,6 +1,9 @@
 import { useProfile } from '../lib/store';
 import { useNav } from '../lib/nav';
-import { STAGES } from '../lib/curriculum';
+import { stagesFor } from '../lib/curriculum';
+import { hasArabicVoice, onVoicesChanged } from '../lib/speech';
+import { useEffect, useState } from 'react';
+import type { Lang } from '../lib/types';
 import { frontierUnit, stageStars, stageUnlocked, stageComplete } from '../lib/progress';
 import { Coins, XPBar } from '../components/ui';
 import { Mascot, MascotSays } from '../components/Mascot';
@@ -19,10 +22,27 @@ const SPOTS = [
   { x: 30, y: 16 },
 ];
 const PATH = 'M24 95 C 24 76, 72 80, 72 65 S 28 60, 28 48 S 72 43, 72 31 S 30 26, 30 12';
+// the Arabic map has 3 stations
+const SPOTS_3 = [
+  { x: 26, y: 80 },
+  { x: 72, y: 52 },
+  { x: 30, y: 22 },
+];
+const PATH_3 = 'M26 95 C 26 70, 72 70, 72 52 S 30 40, 30 16';
+
+const LANGS: { id: Lang; label: string; icon: string; hello: string }[] = [
+  { id: 'en', label: 'אנגלית', icon: 'Aa', hello: 'בואי נלמד אנגלית' },
+  { id: 'ar', label: 'ערבית', icon: 'عـ', hello: 'בואי נלמד ערבית' },
+];
 
 export function MapScreen() {
-  const { p } = useProfile();
+  const { p, update } = useProfile();
   const { go } = useNav();
+  const STAGES = stagesFor(p.lang);
+  const spots = STAGES.length === 3 ? SPOTS_3 : SPOTS;
+  const path = STAGES.length === 3 ? PATH_3 : PATH;
+  const [arVoice, setArVoice] = useState(hasArabicVoice());
+  useEffect(() => onVoicesChanged(() => setArVoice(hasArabicVoice())), []);
   const st = streak(p.days);
   const dailyDone = !!p.daily[todayKey()];
 
@@ -43,6 +63,34 @@ export function MapScreen() {
         <Coins n={p.coins} />
       </div>
 
+      {/* which language – each keeps its own progress */}
+      <div className="grid grid-cols-2 gap-2 rounded-[2rem] bg-white/70 p-1.5 shadow-inner">
+        {LANGS.map((l) => (
+          <button
+            key={l.id}
+            onClick={() => {
+              if (p.lang === l.id) return;
+              sfx.tap();
+              speakHe(l.hello);
+              update((prof) => ({ ...prof, lang: l.id }));
+            }}
+            className={`tap flex h-16 items-center justify-center gap-2 rounded-[1.6rem] text-2xl font-bold ${
+              p.lang === l.id ? 'bg-violet-500 text-white shadow-lg' : 'text-violet-700'
+            }`}
+          >
+            <span className="en text-3xl" lang={l.id}>
+              {l.icon}
+            </span>{' '}
+            {l.label}
+          </button>
+        ))}
+      </div>
+      {p.lang === 'ar' && !arVoice && (
+        <p className="rounded-2xl bg-amber-100 p-3 text-center text-lg text-amber-800">
+          🔇 לא נמצא קול ערבית במכשיר. אפשר להוסיף אותו בהגדרות המכשיר – ההסבר באזור ההורים.
+        </p>
+      )}
+
       {/* daily lesson */}
       <button
         onClick={() => {
@@ -62,14 +110,14 @@ export function MapScreen() {
       <div className="relative w-full overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 shadow-inner" style={{ aspectRatio: '3 / 4', maxHeight: '70vh', marginInline: 'auto' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path
-            d={PATH}
+            d={path}
             stroke="#fde68a"
             strokeWidth="7"
             fill="none"
             strokeLinecap="round"
           />
           <path
-            d={PATH}
+            d={path}
             stroke="#f59e0b"
             strokeWidth="0.8"
             strokeDasharray="2 3"
@@ -88,7 +136,7 @@ export function MapScreen() {
         {(() => {
           const cur = frontierUnit(p);
           const idx = cur ? STAGES.findIndex((st) => st.id === cur.stageId) : STAGES.length - 1;
-          const spot = SPOTS[idx];
+          const spot = spots[idx];
           return (
             <div
               className="pointer-events-none absolute z-10 transition-all duration-1000"
@@ -117,7 +165,7 @@ export function MapScreen() {
                 go({ name: 'stage', stageId: s.id });
               }}
               className="tap absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
-              style={{ left: `${SPOTS[i].x}%`, top: `${SPOTS[i].y}%` }}
+              style={{ left: `${spots[i].x}%`, top: `${spots[i].y}%` }}
             >
               <span
                 className={`emoji grid h-24 w-24 place-items-center rounded-full border-8 border-white text-5xl shadow-xl sm:h-28 sm:w-28 ${

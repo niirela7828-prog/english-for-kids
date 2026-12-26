@@ -1,3 +1,6 @@
+/** The language being learned. */
+export type Lang = 'en' | 'ar';
+
 export type ItemKind = 'letter' | 'word' | 'sentence' | 'qa';
 
 export interface Item {
@@ -14,6 +17,8 @@ export interface Item {
   lower?: string;
   sound?: string;
   example?: { en: string; he: string; tr: string; emoji: string };
+  /** set for Arabic items (the `en` field then holds the Arabic text) */
+  lang?: 'ar';
   /** qa only: the question whose answer is `en` */
   q?: { en: string; he: string; tr: string };
 }
@@ -40,6 +45,8 @@ export interface Stage {
   emoji: string;
   color: string;
   units: Unit[];
+  /** language of the stage (default English) */
+  lang?: Lang;
   /** id of the stage that must be finished first (none = open from the start) */
   requires?: string;
   /** open after only this many passed stations of the required stage (default: all of them) */
@@ -81,5 +88,7 @@ export interface Profile {
   /** Pufu's wardrobe: owned items and what Pufu is wearing */
   outfits: string[];
   wearing: Partial<Record<OutfitSlot, string>>;
+  /** which language she is learning right now (progress of each language is kept separately) */
+  lang: Lang;
   settings: Settings;
 }

@@ -17,7 +17,7 @@ export interface GameProps {
 /** What the TTS says for an item. Letters get a period so engines say "ay", not "uh". */
 export const sayText = (it: Item) => (it.kind === 'letter' ? `${it.en}.` : it.en);
 export const speakItem = (it: Item, opts: { queue?: boolean; slow?: boolean; onEnd?: () => void } = {}) =>
-  speakEn(sayText(it), opts);
+  speakEn(sayText(it), { ...opts, lang: it.lang ?? 'en' });
 
 /** Number of answer choices by level. */
 export const choicesFor = (level: number) => (level <= 1 ? 2 : level === 2 ? 3 : 4);

@@ -21,10 +21,12 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
 
   // little ones hear: "dog" → "כלב" → "dog" (the first card waits for the spoken instruction)
   const sayCard = (queue = false) => {
-    if (!unit.easy) return speakEn(cardSpeech(it), { queue });
-    speakEn(it.en, { queue });
+    const lang = it.lang ?? 'en';
+    // little ones and Arabic: hear it, the Hebrew meaning, and again
+    if (!unit.easy && !it.lang) return speakEn(cardSpeech(it), { queue, lang });
+    speakEn(it.en, { queue, lang });
     speakHe(it.he, { queue: true });
-    speakEn(it.en, { queue: true });
+    speakEn(it.en, { queue: true, lang });
   };
   useEffect(() => {
     const t = setTimeout(() => sayCard(unit.easy && i === 0), 300);
