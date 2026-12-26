@@ -70,24 +70,122 @@ interface SpeakOpts {
   onEnd?: () => void;
 }
 
-function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, opts: SpeakOpts) {
-  if (!synth) {
-    opts.onEnd?.();
+interface Job {
+  text: string;
+  lang: string;
+  voice: SpeechSynthesisVoice | null;
+  rate: number;
+  onEnd?: () => void;
+}
+
+/*
+ * Our own speech queue instead of the browser's.
+ * Device speech engines (Chrome on Android, Safari on iPad) sometimes never report that a line
+ * finished, and then everything queued after it stays silent. So:
+ *  - lines are spoken one at a time, the next starts when the previous ends,
+ *  - a watchdog moves on if the end never arrives,
+ *  - the current utterance is kept referenced (Chrome drops events of garbage-collected utterances),
+ *  - after cancel() we wait a moment before speaking (some engines drop a line spoken right after cancel).
+ */
+let queue: Job[] = [];
+let current: SpeechSynthesisUtterance | null = null;
+let gen = 0;
+let watchdog: number | undefined;
+
+function playNext() {
+  if (!synth) return;
+  clearTimeout(watchdog);
+  const job = queue.shift();
+  if (!job) {
+    current = null;
     return;
   }
-  if (!opts.queue) synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = voice?.lang ?? lang;
-  if (voice) u.voice = voice;
-  u.rate = opts.rate ?? 1;
+  const my = ++gen;
+  let done = false;
+  const finish = (afterCancel = false) => {
+    if (done || my !== gen) return;
+    done = true;
+    clearTimeout(watchdog);
+    current = null;
+    job.onEnd?.();
+    // some engines drop a line spoken right after cancel(): give them a moment
+    if (afterCancel) window.setTimeout(() => !current && playNext(), 80);
+    else playNext();
+  };
+  const u = new SpeechSynthesisUtterance(job.text);
+  u.lang = job.voice?.lang ?? job.lang;
+  if (job.voice) u.voice = job.voice;
+  u.rate = job.rate;
   u.pitch = 1.05;
-  if (opts.onEnd) {
-    u.onend = () => opts.onEnd?.();
-    u.onerror = () => opts.onEnd?.();
+  u.onend = () => finish();
+  u.onerror = () => finish();
+  current = u;
+  try {
+    synth.resume(); // Chrome sometimes stays paused
+    synth.speak(u);
+  } catch {
+    finish();
+    return;
   }
-  // Chrome sometimes stays paused after cancel()
-  synth.resume();
-  synth.speak(u);
+  // a little longer than the line can take (~12 characters a second); if the engine never reports the end, move on
+  const ms = 1500 + (job.text.length * 90) / Math.max(job.rate, 0.3);
+  watchdog = window.setTimeout(() => {
+    if (done || my !== gen) return;
+    synth.cancel();
+    finish(true);
+  }, ms);
+}
+
+function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, opts: SpeakOpts) {
+  const job: Job = { text, lang, voice, rate: opts.rate ?? 1, onEnd: opts.onEnd };
+  if (!synth) {
+    job.onEnd?.();
+    return;
+  }
+  if (opts.queue && (current || queue.length)) {
+    queue.push(job);
+    return;
+  }
+  // interrupt: drop what is playing or waiting
+  const dropped = queue;
+  queue = [job];
+  const wasBusy = !!current || synth.speaking || synth.pending;
+  gen++;
+  clearTimeout(watchdog);
+  current = null;
+  dropped.forEach((j) => j.onEnd?.());
+  if (wasBusy) {
+    synth.cancel();
+    window.setTimeout(() => {
+      if (!current && queue[0] === job) playNext();
+    }, 80);
+  } else {
+    playNext();
+  }
+}
+
+/** Call from the first touch: iPad/iPhone only allow speech after it starts inside a tap. */
+export function unlockSpeech() {
+  if (!synth) return;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    synth.speak(u);
+  } catch {
+    /* ignore */
+  }
+}
+
+// Coming back to the app: some engines are stuck after being in the background – reset.
+if (synth && typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    queue = [];
+    gen++;
+    clearTimeout(watchdog);
+    current = null;
+    synth.cancel();
+  });
 }
 
 export function speakEn(text: string, opts: SpeakOpts & { slow?: boolean } = {}) {
@@ -109,5 +207,9 @@ export function speakHe(text: string, opts: SpeakOpts = {}) {
 }
 
 export function stopSpeech() {
+  queue = [];
+  gen++;
+  clearTimeout(watchdog);
+  current = null;
   synth?.cancel();
 }

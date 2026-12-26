@@ -57,3 +57,8 @@ export const sfx = {
   },
   flip: () => tone(520, 0, 0.07, 'triangle', 0.07),
 };
+
+/** Call from the first touch: browsers only start audio after a tap. */
+export function unlockSound() {
+  ac();
+}
