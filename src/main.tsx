@@ -5,6 +5,16 @@ import './index.css';
 import App from './App';
 import { StoreProvider } from './lib/store';
 import { registerSW } from 'virtual:pwa-register';
+import { unlockSpeech } from './lib/speech';
+import { unlockSound } from './lib/sounds';
+
+// iPad/iPhone (and some Android browsers) only allow speech and sound after a tap: unlock on the first touch.
+const unlock = () => {
+  unlockSpeech();
+  unlockSound();
+  window.removeEventListener('pointerdown', unlock, true);
+};
+window.addEventListener('pointerdown', unlock, true);
 
 // Check for a new version on every launch, whenever the app comes back to the screen, and every 30 minutes.
 // With autoUpdate the page reloads by itself once the new version is ready.
