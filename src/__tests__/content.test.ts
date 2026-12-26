@@ -50,7 +50,7 @@ describe('content', () => {
   });
 
   it('Arabic: first steps (3 words), words and sentences – all in Arabic script, by ear and pictures', () => {
-    expect(AR_STAGES.map((s) => s.id)).toEqual(['ar-first', 'ar-words', 'ar-sentences']);
+    expect(AR_STAGES.map((s) => s.id)).toEqual(['ar-first', 'ar-words', 'ar-sentences', 'ar-letters']);
     AR_STAGES[0].units.forEach((u) => {
       expect(u.easy).toBe(true);
       expect(u.items.length).toBe(3);
@@ -64,5 +64,20 @@ describe('content', () => {
           expect(it.tr, it.id).toMatch(/[\u05D0-\u05EA]/); // Hebrew transliteration
         }
       }
+  });
+
+  it('Arabic letters: all 28, in groups of 4, each with its spoken name and an example word', () => {
+    const units = getStage('ar-letters').units;
+    const items = units.flatMap((u) => u.items);
+    expect(items.length).toBe(28);
+    expect(new Set(items.map((i) => i.en)).size).toBe(28);
+    units.forEach((u) => expect(u.items.length).toBe(4));
+    for (const it of items) {
+      expect(it.kind).toBe('letter');
+      expect(it.sayAs, it.id).toMatch(/^[\u0600-\u06FF]+$/);
+      expect(it.example?.en, it.id).toMatch(/^[\u0600-\u06FF]+$/);
+      expect(it.example!.en.startsWith(it.en) || (it.en === 'ا' && it.example!.en.startsWith('أ')), it.id).toBe(true);
+    }
+    expect(getStage('ar-letters').requires).toBe('ar-sentences');
   });
 });

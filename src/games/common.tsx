@@ -15,7 +15,7 @@ export interface GameProps {
 }
 
 /** What the TTS says for an item. Letters get a period so engines say "ay", not "uh". */
-export const sayText = (it: Item) => (it.kind === 'letter' ? `${it.en}.` : it.en);
+export const sayText = (it: Item) => it.sayAs ?? (it.kind === 'letter' ? `${it.en}.` : it.en);
 export const speakItem = (it: Item, opts: { queue?: boolean; slow?: boolean; onEnd?: () => void } = {}) =>
   speakEn(sayText(it), { ...opts, lang: it.lang ?? 'en' });
 
@@ -26,7 +26,7 @@ export const choicesFor = (level: number) => (level <= 1 ? 2 : level === 2 ? 3 :
 export function Picture({ item, className = 'text-7xl' }: { item: Item; className?: string }) {
   if (item.kind === 'letter')
     return (
-      <span dir="ltr" className={`en font-bold text-violet-700 ${className}`}>
+      <span dir="ltr" lang={item.lang ?? 'en'} className={`en font-bold text-violet-700 ${className}`}>
         {item.en}
         <span className="text-[0.7em] text-pink-500">{item.lower}</span>
       </span>

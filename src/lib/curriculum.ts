@@ -179,6 +179,43 @@ export const AR_STAGES: Stage[] = [
   },
 ];
 
+// Arabic letters – at the end of the map, like in English
+const arLetterById = new Map(arData.letters.map((l) => [l.letter, l]));
+AR_STAGES.push({
+  id: 'ar-letters',
+  lang: 'ar',
+  title: 'אותיות',
+  emoji: '✍️',
+  color: '#f472b6',
+  requires: 'ar-sentences',
+  units: arData.letterGroups.map((group, i) => {
+    const first = arLetterById.get(group[0])!;
+    const last = arLetterById.get(group[group.length - 1])!;
+    return {
+      id: `ar-letters-${i + 1}`,
+      stageId: 'ar-letters',
+      title: `${first.tr}–${last.tr}`,
+      emoji: first.emoji,
+      games: AR_GAMES,
+      items: group.map((L): Item => {
+        const l = arLetterById.get(L)!;
+        return {
+          id: `AL-${i + 1}-${l.tr}`,
+          kind: 'letter',
+          lang: 'ar',
+          en: l.letter,
+          sayAs: l.name,
+          he: `${l.word} · ${l.wordHe}`,
+          tr: l.tr,
+          sound: l.sound,
+          emoji: l.emoji,
+          example: { en: l.word, he: l.wordHe, tr: l.wordTr, emoji: l.emoji },
+        };
+      }),
+    };
+  }),
+});
+
 /** The map of the language she is learning. */
 export const stagesFor = (lang: Lang = 'en'): Stage[] => (lang === 'ar' ? AR_STAGES : STAGES);
 export const ALL_STAGES: Stage[] = [...STAGES, ...AR_STAGES];
