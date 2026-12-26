@@ -10,7 +10,7 @@ import { confetti } from '../components/Confetti';
 import { MascotSays } from '../components/Mascot';
 
 /** Speech for a flashcard: letters say the letter and the example word. */
-const cardSpeech = (it: Item) => (it.kind === 'letter' ? `${it.en}. ${it.example!.en}.` : it.en);
+const cardSpeech = (it: Item) => (it.kind === 'letter' ? `${it.sayAs ?? it.en}. ${it.example!.en}.` : it.en);
 
 export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void }) {
   const { update } = useProfile();
@@ -22,6 +22,13 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
   // little ones hear: "dog" → "כלב" → "dog" (the first card waits for the spoken instruction)
   const sayCard = (queue = false) => {
     const lang = it.lang ?? 'en';
+    // Arabic letters: the letter's name, a word that starts with it, and what the word means
+    if (it.kind === 'letter' && it.lang) {
+      speakEn(it.sayAs ?? it.en, { queue, lang });
+      speakEn(it.example!.en, { queue: true, lang });
+      speakHe(it.example!.he, { queue: true });
+      return;
+    }
     // little ones and Arabic: hear it, the Hebrew meaning, and again
     if (!unit.easy && !it.lang) return speakEn(cardSpeech(it), { queue, lang });
     speakEn(it.en, { queue, lang });
@@ -50,7 +57,13 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
       <div key={it.id} className="card flex w-full animate-pop flex-col items-center gap-3 p-4">
         {it.kind === 'letter' ? (
           <>
-            <span dir="ltr" role="button" onClick={() => speakEn(`${it.en}.`)} className="en text-[7.5rem] font-bold leading-none text-violet-700">
+            <span
+              dir="ltr"
+              lang={it.lang ?? 'en'}
+              role="button"
+              onClick={() => speakEn(it.sayAs ?? `${it.en}.`, { lang: it.lang ?? 'en' })}
+              className="en text-[7.5rem] font-bold leading-none text-violet-700"
+            >
               {it.en}
               <span className="text-pink-500">{it.lower}</span>
             </span>
@@ -113,7 +126,7 @@ function LetterInfo({ it }: { it: Item }) {
         )}
         צליל: <b className="text-pink-600">{it.sound}</b>
       </p>
-      <button onClick={() => speakEn(ex.en)} className="tap flex items-center gap-4 rounded-3xl bg-amber-50 px-6 py-3">
+      <button onClick={() => speakEn(ex.en, { lang: it.lang ?? 'en' })} className="tap flex items-center gap-4 rounded-3xl bg-amber-50 px-6 py-3">
         <span className="emoji text-7xl">{ex.emoji}</span>
         <EnText text={ex.en} tr={ex.tr} he={ex.he} className="text-5xl" speak={false} />
       </button>

@@ -17,6 +17,8 @@ export interface Item {
   lower?: string;
   sound?: string;
   example?: { en: string; he: string; tr: string; emoji: string };
+  /** what the voice says instead of `en` (Arabic letters: the letter's name) */
+  sayAs?: string;
   /** set for Arabic items (the `en` field then holds the Arabic text) */
   lang?: 'ar';
   /** qa only: the question whose answer is `en` */

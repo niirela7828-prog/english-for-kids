@@ -52,6 +52,15 @@ export default function Memory({ targets, easy, report, onDone }: GameProps) {
   };
 
   const face = (it: Item, f: Card['face']) => {
+    // Arabic letters: the letter ↔ the picture of a word that starts with it
+    if (it.kind === 'letter' && it.lang)
+      return f === 'text' ? (
+        <span lang="ar" className="en text-6xl font-bold text-violet-700">
+          {it.en}
+        </span>
+      ) : (
+        <span className="emoji text-6xl">{it.emoji}</span>
+      );
     if (it.kind === 'letter')
       return (
         <span dir="ltr" className={`en font-bold ${f === 'text' ? 'text-violet-700' : 'text-pink-500'} text-6xl`}>
