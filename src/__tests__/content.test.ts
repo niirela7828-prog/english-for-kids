@@ -50,20 +50,30 @@ describe('content', () => {
   });
 
   it('Arabic: first steps (3 words), words and sentences – all in Arabic script, by ear and pictures', () => {
-    expect(AR_STAGES.map((s) => s.id)).toEqual(['ar-first', 'ar-words', 'ar-sentences', 'ar-letters']);
+    expect(AR_STAGES.map((s) => s.id)).toEqual(['ar-first', 'ar-words', 'ar-sentences', 'ar-conversation', 'ar-letters']);
     AR_STAGES[0].units.forEach((u) => {
       expect(u.easy).toBe(true);
       expect(u.items.length).toBe(3);
     });
     for (const s of AR_STAGES)
       for (const u of s.units) {
-        expect(u.games, u.id).toEqual(['listen', 'moles', 'memory']);
+        expect(u.games, u.id).toEqual(u.id.startsWith('ar-qa-') ? ['qa', 'listen', 'memory'] : ['listen', 'moles', 'memory']);
         for (const it of u.items) {
           expect(it.lang, it.id).toBe('ar');
           expect(it.en, it.id).toMatch(/[\u0600-\u06FF]/);
           expect(it.tr, it.id).toMatch(/[\u05D0-\u05EA]/); // Hebrew transliteration
         }
       }
+  });
+
+  it('Arabic has everything English has (same number of word topics, sentence stations, Q&A stations and stories)', () => {
+    const count = (id: string, f: (u: { id: string; story?: boolean }) => boolean = () => true) => getStage(id).units.filter(f).length;
+    expect(count('ar-words')).toBe(count('words'));
+    expect(count('ar-sentences')).toBe(count('sentences'));
+    expect(count('ar-conversation', (u) => !!u.story)).toBe(count('conversation', (u) => !!u.story));
+    expect(count('ar-conversation', (u) => !u.story)).toBe(count('conversation', (u) => !u.story));
+    expect(count('ar-first')).toBe(count('first'));
+    getStage('ar-conversation').units.filter((u) => !u.story).forEach((u) => u.items.forEach((it) => expect(it.q?.en, it.id).toMatch(/[\u0600-\u06FF]/)));
   });
 
   it('Arabic letters: all 28, in groups of 4, each with its spoken name and an example word', () => {

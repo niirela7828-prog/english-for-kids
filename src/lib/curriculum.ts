@@ -179,6 +179,37 @@ export const AR_STAGES: Stage[] = [
   },
 ];
 
+// Arabic conversation & stories – like in English (by ear and pictures; "order the sentence" stays English-only)
+AR_STAGES.push({
+  id: 'ar-conversation',
+  lang: 'ar',
+  title: 'שיחה וסיפורים',
+  emoji: '📖',
+  color: '#fbbf24',
+  requires: 'ar-sentences',
+  // 5 = the number of sentence stations before more were added, so nothing that was open closes again
+  requiresCount: 5,
+  units: [
+    ...arData.qa.map((u) => ({
+      id: `ar-qa-${u.id}`,
+      stageId: 'ar-conversation',
+      title: u.title,
+      emoji: u.emoji,
+      games: ['qa', 'listen', 'memory'] as GameId[],
+      items: u.items.map((s, i): Item => ({ id: `AQ-${u.id}-${i}`, kind: 'qa', lang: 'ar', ...s })),
+    })),
+    ...arData.stories.map((u) => ({
+      id: `ar-story-${u.id}`,
+      stageId: 'ar-conversation',
+      title: u.title,
+      emoji: u.emoji,
+      story: true,
+      games: AR_GAMES,
+      items: u.sentences.map(arItem('AT', u.id, 'sentence')),
+    })),
+  ],
+});
+
 // Arabic letters – at the end of the map, like in English
 const arLetterById = new Map(arData.letters.map((l) => [l.letter, l]));
 AR_STAGES.push({
@@ -188,6 +219,8 @@ AR_STAGES.push({
   emoji: '✍️',
   color: '#f472b6',
   requires: 'ar-sentences',
+  // 5 = the number of sentence stations before more were added, so nothing that was open closes again
+  requiresCount: 5,
   units: arData.letterGroups.map((group, i) => {
     const first = arLetterById.get(group[0])!;
     const last = arLetterById.get(group[group.length - 1])!;

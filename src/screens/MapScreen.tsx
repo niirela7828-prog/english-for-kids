@@ -22,14 +22,6 @@ const SPOTS = [
   { x: 30, y: 16 },
 ];
 const PATH = 'M24 95 C 24 76, 72 80, 72 65 S 28 60, 28 48 S 72 43, 72 31 S 30 26, 30 12';
-// the Arabic map has 4 stations
-const SPOTS_4 = [
-  { x: 24, y: 83 },
-  { x: 72, y: 61 },
-  { x: 28, y: 39 },
-  { x: 70, y: 17 },
-];
-const PATH_4 = 'M24 95 C 24 74, 72 76, 72 61 S 28 51, 28 39 S 70 29, 70 11';
 
 const LANGS: { id: Lang; label: string; icon: string; hello: string }[] = [
   { id: 'en', label: 'אנגלית', icon: 'Aa', hello: 'בואי נלמד אנגלית' },
@@ -40,8 +32,8 @@ export function MapScreen() {
   const { p, update } = useProfile();
   const { go } = useNav();
   const STAGES = stagesFor(p.lang);
-  const spots = STAGES.length === 4 ? SPOTS_4 : SPOTS;
-  const path = STAGES.length === 4 ? PATH_4 : PATH;
+  const spots = SPOTS;
+  const path = PATH;
   const [arVoice, setArVoice] = useState(hasArabicVoice());
   useEffect(() => onVoicesChanged(() => setArVoice(hasArabicVoice())), []);
   const st = streak(p.days);

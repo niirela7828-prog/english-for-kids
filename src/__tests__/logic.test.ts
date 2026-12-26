@@ -143,4 +143,16 @@ describe('streak', () => {
     expect(streak([d(1), d(2)])).toBe(2);
     expect(streak([d(0), d(2)])).toBe(1);
   });
+  it('adding Arabic words and sentences does not lock anything she already opened', () => {
+    const p = newProfile('א', '🦄');
+    p.lang = 'ar';
+    const pass = (id: string) => getStage(id).units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    pass('ar-first');
+    // what she could have passed before (6 word topics, 5 sentence stations)
+    getStage('ar-words').units.slice(0, 6).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    getStage('ar-sentences').units.slice(0, 5).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    expect(stageUnlocked(p, getStage('ar-letters'))).toBe(true);
+    expect(stageUnlocked(p, getStage('ar-conversation'))).toBe(true);
+    expect(stageUnlocked(p, getStage('ar-sentences'))).toBe(true);
+  });
 });
