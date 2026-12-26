@@ -13,8 +13,10 @@ const unlock = () => {
   unlockSpeech();
   unlockSound();
   window.removeEventListener('pointerdown', unlock, true);
+  window.removeEventListener('touchend', unlock, true);
 };
 window.addEventListener('pointerdown', unlock, true);
+window.addEventListener('touchend', unlock, true); // older iOS: audio may only start on touchend
 
 // Check for a new version on every launch, whenever the app comes back to the screen, and every 30 minutes.
 // With autoUpdate the page reloads by itself once the new version is ready.
