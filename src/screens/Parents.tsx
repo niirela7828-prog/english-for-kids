@@ -188,6 +188,15 @@ function Dashboard() {
           ) : (
             'הדפדפן הזה לא תומך בהקראה. מומלץ Chrome או Safari.'
           )}
+          <div className="mt-1">
+            צלילים:{' '}
+            <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => sfx.correct()}>
+              🔔 בדיקה
+            </button>
+          </div>
+          <p className="mt-2 text-slate-500">
+            אין קול באייפון או באייפד? בודקים שמתג השקט בצד המכשיר כבוי (בלי פס כתום), שהווליום למעלה, ושאין אוזניות בלוטות׳ מחוברות.
+          </p>
         </div>
         <p className="text-sm text-slate-500">
           משחקים זמינים: {Object.values(GAMES).map((g) => g.emoji + ' ' + g.title).join(' · ')}. סה״כ {ALL_UNITS.length} תחנות.
