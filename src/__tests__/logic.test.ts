@@ -171,4 +171,27 @@ describe('streak', () => {
     expect(stageUnlocked(p, getStage('ar-conversation'))).toBe(true);
     expect(stageUnlocked(p, getStage('ar-sentences'))).toBe(true);
   });
+  it('adding Spanish words and sentences does not lock anything she already opened', () => {
+    const p = newProfile('א', '🦄');
+    p.lang = 'es';
+    getStage('es-first').units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    // what she could have passed before (16 word topics, 11 sentence stations)
+    getStage('es-words').units.slice(0, 16).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    getStage('es-sentences').units.slice(0, 11).forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    expect(stageUnlocked(p, getStage('es-conversation'))).toBe(true);
+    expect(stageUnlocked(p, getStage('es-letters'))).toBe(true);
+    // and the new stations are open to play
+    expect(unitUnlocked(p, getStage('es-words').units[16])).toBe(true);
+    expect(unitUnlocked(p, getStage('es-sentences').units[11])).toBe(true);
+  });
+  it('a station she already played stays open even when stations move on the map', () => {
+    const p = newProfile('א', '🦄');
+    p.lang = 'ar';
+    getStage('ar-first').units.forEach((u) => (p.stars[u.id] = { listen: 2 }));
+    // before: Arabic words started with animals – she played animals, food and body
+    for (const id of ['ar-words-animals', 'ar-words-food', 'ar-words-body']) p.stars[id] = { listen: 3 };
+    const words = getStage('ar-words').units;
+    for (const id of ['ar-words-animals', 'ar-words-food', 'ar-words-body']) expect(unitUnlocked(p, words.find((u) => u.id === id)!), id).toBe(true);
+    expect(unitUnlocked(p, words[0])).toBe(true);
+  });
 });

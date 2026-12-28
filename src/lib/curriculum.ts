@@ -30,6 +30,7 @@ const lettersStage: Stage = {
   id: 'letters',
   title: 'אותיות',
   requires: 'sentences',
+  requiresCount: 11,
   emoji: '🔤',
   color: '#f472b6',
   units: lettersData.groups.map((group, i) => ({
@@ -93,6 +94,8 @@ const convStage: Stage = {
   id: 'conversation',
   title: 'שיחה וסיפורים',
   requires: 'sentences',
+  // 11 = the number of sentence stations before more were added, so nothing that was open closes again
+  requiresCount: 11,
   emoji: '📖',
   color: '#fbbf24',
   units: [
@@ -148,8 +151,8 @@ export const AR_STAGES: Stage[] = [
   {
     id: 'ar-words',
     lang: 'ar',
-    title: 'מילים',
-    emoji: '🐴',
+    title: 'מילים ראשונות',
+    emoji: '🧸',
     color: '#60a5fa',
     requires: 'ar-first',
     units: arData.words.map((u) => ({
@@ -164,7 +167,7 @@ export const AR_STAGES: Stage[] = [
   {
     id: 'ar-sentences',
     lang: 'ar',
-    title: 'משפטים',
+    title: 'משפטים קצרים',
     emoji: '💬',
     color: '#34d399',
     requires: 'ar-words',
@@ -217,7 +220,7 @@ AR_STAGES.push({
   id: 'ar-letters',
   lang: 'ar',
   title: 'אותיות',
-  emoji: '✍️',
+  emoji: '🔤',
   color: '#f472b6',
   requires: 'ar-sentences',
   // 5 = the number of sentence stations before more were added, so nothing that was open closes again
@@ -319,6 +322,8 @@ export const ES_STAGES: Stage[] = [
     emoji: '📖',
     color: '#fbbf24',
     requires: 'es-sentences',
+    // 11 = the number of sentence stations before more were added, so nothing that was open closes again
+    requiresCount: 11,
     units: [
       ...esData.qa.map((u) => ({
         id: `es-qa-${u.id}`,
@@ -346,6 +351,8 @@ export const ES_STAGES: Stage[] = [
     emoji: '🔤',
     color: '#f472b6',
     requires: 'es-sentences',
+    // 11 = the number of sentence stations before more were added, so nothing that was open closes again
+    requiresCount: 11,
     units: esData.letterGroups.map((group, i) => ({
       id: `es-letters-${i + 1}`,
       stageId: 'es-letters',

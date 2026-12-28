@@ -16,12 +16,13 @@ export const stageUnlocked = (p: Profile, s: Stage) => {
   return stageComplete(p, req);
 };
 
-/** Inside a stage, units open one after another (2+ stars on the previous unit). */
+/** Inside a stage, units open one after another (2+ stars on the previous unit). Played units stay open. */
 export const unitUnlocked = (p: Profile, u: Unit) => {
   const s = getStage(u.stageId);
   if (!stageUnlocked(p, s)) return false;
   const i = s.units.indexOf(u);
-  return i <= 0 || unitPassed(p, s.units[i - 1]);
+  // a station she already played always stays open (even if it moved on the map)
+  return i <= 0 || unitPassed(p, s.units[i - 1]) || Object.keys(p.stars[u.id] ?? {}).length > 0;
 };
 
 /** The next station of every open stage of the language she is learning (stages in map order). */
