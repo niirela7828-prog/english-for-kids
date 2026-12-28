@@ -20,6 +20,9 @@ import Match from '../games/Match';
 import Memory from '../games/Memory';
 import QA from '../games/QA';
 import Moles from '../games/Moles';
+import YesNo from '../games/YesNo';
+import Fishing from '../games/Fishing';
+import Echo from '../games/Echo';
 import { BuildWord, SentenceOrder } from '../games/Sequence';
 
 const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
@@ -31,6 +34,9 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
   order: SentenceOrder,
   qa: QA,
   moles: Moles,
+  yesno: YesNo,
+  fishing: Fishing,
+  echo: Echo,
 };
 
 /** How many questions each game asks (5–8). */
@@ -47,6 +53,8 @@ function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<ty
       return pickTargets(pool.filter((i) => i.en.split(' ').length >= 2), 5, p);
     case 'qa':
       return pickTargets(pool.filter((i) => i.q), 5, p);
+    case 'echo':
+      return pickTargets(pool, 5, p);
     default:
       return pickTargets(pool, 6, p);
   }

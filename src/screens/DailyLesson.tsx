@@ -22,7 +22,7 @@ function planLesson(p: Profile): Step[] {
     // little ones: short – the new station, a review of earlier first-steps words, one more game
     const old = passed.filter((u) => u.easy).flatMap((u) => u.items);
     if (old.length >= 3) steps.push({ type: 'game', game: 'listen', pool: [...cur.items, ...shuffle(old).slice(0, 6)], review: true });
-    steps.push({ type: 'game', game: pick(['memory', 'moles'] as const), pool: cur.items, unitId: cur.id });
+    steps.push({ type: 'game', game: pick(['memory', 'moles', 'yesno', 'fishing'] as const), pool: cur.items, unitId: cur.id });
     return steps;
   }
 
@@ -33,7 +33,7 @@ function planLesson(p: Profile): Step[] {
     const kind = due[0].kind;
     const pool = seen.filter((i) => i.kind === kind);
     if (pool.length >= 4)
-      steps.push({ type: 'game', game: kind === 'letter' || kind === 'word' ? pick(['balloons', 'moles'] as const) : 'listen', pool, review: true });
+      steps.push({ type: 'game', game: kind === 'letter' || kind === 'word' ? pick(['balloons', 'moles', 'fishing'] as const) : pick(['listen', 'yesno'] as const), pool, review: true });
   }
 
   steps.push({ type: 'game', game: cur.games[1] ?? cur.games[0], pool: cur.items, unitId: cur.id });

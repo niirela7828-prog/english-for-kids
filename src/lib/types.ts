@@ -25,7 +25,7 @@ export interface Item {
   q?: { en: string; he: string; tr: string };
 }
 
-export type GameId = 'listen' | 'match' | 'memory' | 'balloons' | 'build' | 'order' | 'qa' | 'moles';
+export type GameId = 'listen' | 'match' | 'memory' | 'balloons' | 'build' | 'order' | 'qa' | 'moles' | 'yesno' | 'fishing' | 'echo';
 
 export type OutfitSlot = 'head' | 'face' | 'hand';
 
