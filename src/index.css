@@ -113,3 +113,26 @@ input {
     animation-duration: 30s !important;
   }
 }
+
+/* Fishing: fish swim across the sea, left to right */
+.fish {
+  left: 0;
+  animation: swim linear forwards;
+  transform: translateX(-16rem);
+}
+.fish.caught {
+  animation-play-state: paused;
+}
+@keyframes swim {
+  from {
+    transform: translateX(-16rem);
+  }
+  to {
+    transform: translateX(min(100vw, 48rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fish {
+    animation-duration: 20s !important;
+  }
+}

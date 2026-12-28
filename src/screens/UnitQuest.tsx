@@ -12,7 +12,7 @@ export function planUnitQuest(p: Profile, u: Unit): Step[] {
   const stars = (g: GameId) => p.stars[u.id]?.[g] ?? 0;
   if (u.easy) {
     // little ones: a short adventure – "listen & choose" and one more game
-    const other = (['memory', 'moles'] as GameId[]).sort((a, b) => stars(a) - stars(b) || Math.random() - 0.5)[0];
+    const other = (['memory', 'moles', 'yesno', 'fishing'] as GameId[]).sort((a, b) => stars(a) - stars(b) || Math.random() - 0.5)[0];
     (['listen', other] as GameId[]).forEach((g) => steps.push({ type: 'game', game: g, pool: u.items, unitId: u.id }));
     return steps;
   }
@@ -20,8 +20,9 @@ export function planUnitQuest(p: Profile, u: Unit): Step[] {
     .sort((a, b) => stars(a) - stars(b))
     .slice(0, 3);
   // a gentle start: "listen" first when it's in, and an arcade game for fun when available
-  const arcade = u.games.find((g) => (g === 'moles' || g === 'balloons') && !games.includes(g));
-  if (arcade && !games.some((g) => g === 'moles' || g === 'balloons')) games = [...games.slice(0, 2), arcade];
+  const isArcade = (g: GameId) => g === 'moles' || g === 'balloons' || g === 'fishing';
+  const arcade = u.games.find((g) => isArcade(g) && !games.includes(g));
+  if (arcade && !games.some(isArcade)) games = [...games.slice(0, 2), arcade];
   games.sort((a, b) => (a === 'listen' ? -1 : b === 'listen' ? 1 : 0));
   games.forEach((g) => steps.push({ type: 'game', game: g, pool: u.items, unitId: u.id }));
   return steps;
