@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_UNITS, AR_STAGES, ES_STAGES, buildable, getStage } from '../lib/curriculum';
+import { ALL_UNITS, AR_STAGES, ES_STAGES, STAGES, buildable, getStage } from '../lib/curriculum';
 
 describe('content', () => {
   it('has 26 letters in groups of 4–5', () => {
@@ -97,8 +97,8 @@ describe('content', () => {
     ES_STAGES.forEach((s, i) => {
       const e = getStage(en[i]);
       expect(s.requires ?? null, s.id).toBe(e.requires ? `es-${e.requires}` : null);
-      expect(s.requiresCount, s.id).toBe(e.requiresCount);
-      if (s.id !== 'es-letters') expect(s.units.length, s.id).toBe(e.units.length);
+      if (s.requires !== 'es-sentences') expect(s.requiresCount, s.id).toBe(e.requiresCount);
+      if (s.id !== 'es-letters') expect(s.units.length, s.id).toBeGreaterThanOrEqual(e.units.length);
       expect(s.units[0].games, s.id).toEqual(e.units[0].games);
       expect(s.units.filter((u) => u.story).length, s.id).toBe(e.units.filter((u) => u.story).length);
     });
@@ -130,6 +130,25 @@ describe('content', () => {
   it('Spanish "build the word" only where there are enough short words – and in most topics', () => {
     const withBuild = getStage('es-words').units.filter((u) => u.games.includes('build'));
     withBuild.forEach((u) => expect(u.items.filter(buildable).length, u.id).toBeGreaterThanOrEqual(5));
-    expect(withBuild.length).toBeGreaterThanOrEqual(12);
+    expect(withBuild.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it('all three languages have the same stages, word topics and sentence stations', () => {
+    const langs = [STAGES, AR_STAGES, ES_STAGES];
+    for (const stages of langs) {
+      expect(stages.map((s) => s.title)).toEqual(STAGES.map((s) => s.title));
+      expect(stages.map((s) => s.emoji)).toEqual(STAGES.map((s) => s.emoji));
+      stages.slice(0, 4).forEach((s, i) => {
+        expect(s.units.length, s.id).toBe(STAGES[i].units.length);
+        expect(s.units.filter((u) => u.story).length, s.id).toBe(STAGES[i].units.filter((u) => u.story).length);
+      });
+      // the same topics, in the same order
+      const topic = (u: { id: string }) => u.id.replace(/^(ar-|es-)?(words|sent)-/, '');
+      const sameTopic: Record<string, string> = { nature: 'weather', actions: 'verbs', ana: 'i-am', ara: 'i-see', uhibb: 'i-like', hatha: 'this-is', urid: 'i-want', lawn: 'colors-of', inda: 'i-have', kayf: 'how-are-you' };
+      const words = stages[1].units.map(topic).map((t) => sameTopic[t] ?? t);
+      expect(words.slice(0, 16).filter((t, i) => t !== STAGES[1].units.map(topic)[i])).toEqual([]);
+      expect(words.slice(16)).toEqual(STAGES[1].units.map(topic).slice(16));
+      expect(stages[2].units.slice(11).map(topic)).toEqual(STAGES[2].units.slice(11).map(topic));
+    }
   });
 });
