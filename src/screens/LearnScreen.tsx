@@ -22,14 +22,14 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
   // little ones hear: "dog" → "כלב" → "dog" (the first card waits for the spoken instruction)
   const sayCard = (queue = false) => {
     const lang = it.lang ?? 'en';
-    // Arabic letters: the letter's name, a word that starts with it, and what the word means
+    // Arabic / Spanish letters: the letter's name, a word that starts with it, and what the word means
     if (it.kind === 'letter' && it.lang) {
       speakEn(it.sayAs ?? it.en, { queue, lang });
       speakEn(it.example!.en, { queue: true, lang });
       speakHe(it.example!.he, { queue: true });
       return;
     }
-    // little ones and Arabic: hear it, the Hebrew meaning, and again
+    // little ones, Arabic and Spanish: hear it, the Hebrew meaning, and again
     if (!unit.easy && !it.lang) return speakEn(cardSpeech(it), { queue, lang });
     speakEn(it.en, { queue, lang });
     speakHe(it.he, { queue: true });

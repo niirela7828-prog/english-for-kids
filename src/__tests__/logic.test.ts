@@ -83,7 +83,7 @@ describe('progression', () => {
   });
 });
 
-describe('two languages', () => {
+describe('three languages', () => {
   it('new profiles learn English; Arabic has its own map and progress', () => {
     const p = newProfile('x', '🐱');
     expect(p.lang).toBe('en');
@@ -97,6 +97,22 @@ describe('two languages', () => {
     // switching back: English progress is still there
     p.lang = 'en';
     expect(frontierUnit(p)?.id).toBe('first-colors1');
+  });
+
+  it('Spanish has its own map and progress, and does not touch English or Arabic', () => {
+    const p = newProfile('x', '🐱');
+    p.stars['first-animals1'] = { listen: 3 };
+    p.stars['ar-first-animals1'] = { listen: 2 };
+    p.lang = 'es';
+    expect(frontierUnit(p)?.id).toBe('es-first-animals1');
+    stagesFor('es')[0].units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    expect(stageUnlocked(p, getStage('es-words'))).toBe(true);
+    expect(frontierUnit(p)?.id).toBe('es-words-colors');
+    expect(isEasyPool(getStage('es-first').units[0].items)).toBe(true);
+    p.lang = 'en';
+    expect(frontierUnit(p)?.id).toBe('first-colors1');
+    p.lang = 'ar';
+    expect(frontierUnit(p)?.id).toBe('ar-first-colors1');
   });
 
   it('Arabic first steps use little-ones mode', () => {
