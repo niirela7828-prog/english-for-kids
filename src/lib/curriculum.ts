@@ -4,6 +4,7 @@ import sentencesData from '../data/sentences.json';
 import convData from '../data/conversation.json';
 import firstData from '../data/firststeps.json';
 import arData from '../data/arabic.json';
+import esData from '../data/spanish.json';
 import type { Item, Lang, Stage, Unit, GameId } from './types';
 
 /** For little ones who know no English yet: 3 picture words per station, all by ear. */
@@ -249,9 +250,131 @@ AR_STAGES.push({
   }),
 });
 
+// ---------- Spanish: the same path and games as English (Latin letters, so the reading games work too) ----------
+const esItem = (prefix: string, unitId: string, kind: Item['kind']) => (w: { en: string; he: string; tr: string; emoji: string }, i: number): Item => ({
+  id: `${prefix}-${unitId}-${i}`,
+  kind,
+  lang: 'es',
+  ...w,
+});
+const esLetterById = new Map(esData.letters.map((l) => [l.letter, l]));
+
+export const ES_STAGES: Stage[] = [
+  {
+    id: 'es-first',
+    lang: 'es',
+    title: 'צעדים ראשונים',
+    emoji: '🐣',
+    color: '#a78bfa',
+    units: esData.first.map((u) => ({
+      id: `es-first-${u.id}`,
+      stageId: 'es-first',
+      title: u.title,
+      emoji: u.emoji,
+      easy: true,
+      games: ['listen', 'memory', 'moles'] as GameId[],
+      items: u.words.map(esItem('ESF', u.id, 'word')),
+    })),
+  },
+  {
+    id: 'es-words',
+    lang: 'es',
+    title: 'מילים ראשונות',
+    emoji: '🧸',
+    color: '#60a5fa',
+    requires: 'es-first',
+    units: esData.words.map((u) => ({
+      id: `es-words-${u.id}`,
+      stageId: 'es-words',
+      title: u.title,
+      emoji: u.emoji,
+      // "build the word" only where there are enough short words (Spanish words are often long)
+      games: (['listen', 'moles', 'match', 'memory', 'balloons', 'build'] as GameId[]).filter(
+        (g) => g !== 'build' || u.words.filter((w) => buildable({ id: '', kind: 'word', ...w })).length >= 5,
+      ),
+      items: u.words.map(esItem('ESW', u.id, 'word')),
+    })),
+  },
+  {
+    id: 'es-sentences',
+    lang: 'es',
+    title: 'משפטים קצרים',
+    emoji: '💬',
+    color: '#34d399',
+    requires: 'es-words',
+    requiresCount: 3,
+    units: esData.sentences.map((u) => ({
+      id: `es-sent-${u.id}`,
+      stageId: 'es-sentences',
+      title: u.title,
+      emoji: u.emoji,
+      games: ['listen', 'moles', 'memory'] as GameId[],
+      items: u.sentences.map(esItem('ESS', u.id, 'sentence')),
+    })),
+  },
+  {
+    id: 'es-conversation',
+    lang: 'es',
+    title: 'שיחה וסיפורים',
+    emoji: '📖',
+    color: '#fbbf24',
+    requires: 'es-sentences',
+    units: [
+      ...esData.qa.map((u) => ({
+        id: `es-qa-${u.id}`,
+        stageId: 'es-conversation',
+        title: u.title,
+        emoji: u.emoji,
+        games: ['qa', 'listen', 'order'] as GameId[],
+        items: u.items.map((s, i): Item => ({ id: `ESQ-${u.id}-${i}`, kind: 'qa', lang: 'es', ...s })),
+      })),
+      ...esData.stories.map((u) => ({
+        id: `es-story-${u.id}`,
+        stageId: 'es-conversation',
+        title: u.title,
+        emoji: u.emoji,
+        story: true,
+        games: ['listen', 'order'] as GameId[],
+        items: u.sentences.map(esItem('EST', u.id, 'sentence')),
+      })),
+    ],
+  },
+  {
+    id: 'es-letters',
+    lang: 'es',
+    title: 'אותיות',
+    emoji: '🔤',
+    color: '#f472b6',
+    requires: 'es-sentences',
+    units: esData.letterGroups.map((group, i) => ({
+      id: `es-letters-${i + 1}`,
+      stageId: 'es-letters',
+      title: `${group[0]}–${group[group.length - 1]}`,
+      emoji: esLetterById.get(group[0])!.emoji,
+      games: ['listen', 'moles', 'balloons', 'match', 'memory'] as GameId[],
+      items: group.map((L): Item => {
+        const l = esLetterById.get(L)!;
+        return {
+          id: `ESL-${L}`,
+          kind: 'letter',
+          lang: 'es',
+          en: L,
+          lower: L.toLowerCase(),
+          sayAs: l.name,
+          he: `${l.word} · ${l.wordHe}`,
+          tr: l.tr,
+          sound: l.sound,
+          emoji: l.emoji,
+          example: { en: l.word, he: l.wordHe, tr: l.wordTr, emoji: l.emoji },
+        };
+      }),
+    })),
+  },
+];
+
 /** The map of the language she is learning. */
-export const stagesFor = (lang: Lang = 'en'): Stage[] => (lang === 'ar' ? AR_STAGES : STAGES);
-export const ALL_STAGES: Stage[] = [...STAGES, ...AR_STAGES];
+export const stagesFor = (lang: Lang = 'en'): Stage[] => (lang === 'ar' ? AR_STAGES : lang === 'es' ? ES_STAGES : STAGES);
+export const ALL_STAGES: Stage[] = [...STAGES, ...AR_STAGES, ...ES_STAGES];
 export const unitsFor = (lang: Lang = 'en'): Unit[] => stagesFor(lang).flatMap((s) => s.units);
 export const ALL_UNITS: Unit[] = ALL_STAGES.flatMap((s) => s.units);
 export const ITEMS: Map<string, Item> = new Map(ALL_UNITS.flatMap((u) => u.items.map((i) => [i.id, i] as const)));
@@ -292,4 +415,6 @@ export const GAMES: Record<GameId, GameMeta> = {
 };
 
 /** Words usable in "build the word": letters only, short. */
-export const buildable = (it: Item) => it.kind === 'word' && /^[a-z]{2,6}$/.test(it.en);
+export function buildable(it: Item) {
+  return it.kind === 'word' && /^[a-zñáéíóúü]{2,6}$/.test(it.en);
+}

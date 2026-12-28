@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_UNITS, AR_STAGES, buildable, getStage } from '../lib/curriculum';
+import { ALL_UNITS, AR_STAGES, ES_STAGES, buildable, getStage } from '../lib/curriculum';
 
 describe('content', () => {
   it('has 26 letters in groups of 4–5', () => {
@@ -89,5 +89,47 @@ describe('content', () => {
       expect(it.example!.en.startsWith(it.en) || (it.en === 'ا' && it.example!.en.startsWith('أ')), it.id).toBe(true);
     }
     expect(getStage('ar-letters').requires).toBe('ar-sentences');
+  });
+
+  it('Spanish has the same map as English, with the same games', () => {
+    expect(ES_STAGES.map((s) => s.id)).toEqual(['es-first', 'es-words', 'es-sentences', 'es-conversation', 'es-letters']);
+    const en = ['first', 'words', 'sentences', 'conversation', 'letters'];
+    ES_STAGES.forEach((s, i) => {
+      const e = getStage(en[i]);
+      expect(s.requires ?? null, s.id).toBe(e.requires ? `es-${e.requires}` : null);
+      expect(s.requiresCount, s.id).toBe(e.requiresCount);
+      if (s.id !== 'es-letters') expect(s.units.length, s.id).toBe(e.units.length);
+      expect(s.units[0].games, s.id).toEqual(e.units[0].games);
+      expect(s.units.filter((u) => u.story).length, s.id).toBe(e.units.filter((u) => u.story).length);
+    });
+    for (const s of ES_STAGES)
+      for (const u of s.units) {
+        if (s.id === 'es-first') {
+          expect(u.easy, u.id).toBe(true);
+          expect(u.items.length, u.id).toBe(3);
+        }
+        for (const it of u.items) {
+          expect(it.lang, it.id).toBe('es');
+          expect(it.en, it.id).toMatch(/^[¡¿A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.!?'-]+$/);
+          expect(it.tr, it.id).toMatch(/[\u0590-\u05FF]/); // Hebrew transliteration
+          if (it.kind === 'qa') expect(it.q?.en, it.id).toMatch(/^¿.*\?$/);
+        }
+      }
+  });
+
+  it('Spanish letters: all 27 (with Ñ), each with its spoken name and an example word that has the letter', () => {
+    const items = getStage('es-letters').units.flatMap((u) => u.items);
+    expect(items.map((i) => i.en).join('')).toBe('ABCDEFGHIJKLMNÑOPQRSTUVWXYZ');
+    for (const it of items) {
+      expect(it.sayAs, it.id).toBeTruthy();
+      expect(it.lower, it.id).toBe(it.en.toLowerCase());
+      expect(it.example!.en.toLowerCase(), it.id).toContain(it.lower);
+    }
+  });
+
+  it('Spanish "build the word" only where there are enough short words – and in most topics', () => {
+    const withBuild = getStage('es-words').units.filter((u) => u.games.includes('build'));
+    withBuild.forEach((u) => expect(u.items.filter(buildable).length, u.id).toBeGreaterThanOrEqual(5));
+    expect(withBuild.length).toBeGreaterThanOrEqual(12);
   });
 });

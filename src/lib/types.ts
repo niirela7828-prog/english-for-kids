@@ -1,5 +1,5 @@
 /** The language being learned. */
-export type Lang = 'en' | 'ar';
+export type Lang = 'en' | 'ar' | 'es';
 
 export type ItemKind = 'letter' | 'word' | 'sentence' | 'qa';
 
@@ -20,7 +20,7 @@ export interface Item {
   /** what the voice says instead of `en` (Arabic letters: the letter's name) */
   sayAs?: string;
   /** set for Arabic items (the `en` field then holds the Arabic text) */
-  lang?: 'ar';
+  lang?: 'ar' | 'es';
   /** qa only: the question whose answer is `en` */
   q?: { en: string; he: string; tr: string };
 }

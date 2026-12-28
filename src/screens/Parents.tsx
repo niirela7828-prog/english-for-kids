@@ -4,7 +4,7 @@ import { ALL_UNITS, GAMES, ITEMS, stagesFor } from '../lib/curriculum';
 import { unitBest, stageUnlocked, unitUnlocked } from '../lib/progress';
 import { hardItems } from '../lib/srs';
 import { streak, todayKey } from '../lib/util';
-import { arabicVoiceName, englishVoiceName, hebrewVoiceName, speakEn, speakHe, speechSupported } from '../lib/speech';
+import { arabicVoiceName, englishVoiceName, hebrewVoiceName, spanishVoiceName, speakEn, speakHe, speechSupported } from '../lib/speech';
 import type { Settings } from '../lib/types';
 import { Stars, TopBar } from '../components/ui';
 import { sfx } from '../lib/sounds';
@@ -116,7 +116,7 @@ function Dashboard() {
       </section>
 
       <section className="rounded-3xl bg-white p-4 shadow">
-        <h2 className="mb-2 text-2xl font-bold">התקדמות לפי נושא – {p.lang === 'ar' ? 'ערבית' : 'אנגלית'}</h2>
+        <h2 className="mb-2 text-2xl font-bold">התקדמות לפי נושא – {p.lang === 'ar' ? 'ערבית' : p.lang === 'es' ? 'ספרדית' : 'אנגלית'}</h2>
         <p className="mb-2 text-sm text-slate-500">מחליפים שפה בכפתור שבראש המפה. ההתקדמות בכל שפה נשמרת בנפרד.</p>
         {stagesFor(p.lang).map((s) => (
           <div key={s.id} className="mb-3">
@@ -200,6 +200,20 @@ function Dashboard() {
               <p className="mt-1 text-slate-500">
                 להוספת קול ערבית – אייפון/אייפד: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← ערבית, ומורידים קול. אנדרואיד: הגדרות ← נגישות ← פלט טקסט לדיבור ← מנוע
                 Google ← התקנת נתוני קול ← ערבית. אחר כך סוגרים ופותחים את האפליקציה.
+              </p>
+            )}
+          </div>
+          <div className="mt-1">
+            קול ספרדית: <b dir="ltr">{spanishVoiceName() ?? 'לא נמצא במכשיר'}</b>{' '}
+            {spanishVoiceName() && (
+              <button className="mr-2 rounded-lg bg-violet-100 px-2 py-1" onClick={() => speakEn('¡Hola! ¿Cómo estás?', { lang: 'es' })}>
+                🔊 בדיקה
+              </button>
+            )}
+            {!spanishVoiceName() && (
+              <p className="mt-1 text-slate-500">
+                להוספת קול ספרדית – אייפון/אייפד: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← ספרדית, ומורידים קול. אנדרואיד: הגדרות ← נגישות ← פלט טקסט לדיבור ← מנוע
+                Google ← התקנת נתוני קול ← ספרדית. אחר כך סוגרים ופותחים את האפליקציה.
               </p>
             )}
           </div>

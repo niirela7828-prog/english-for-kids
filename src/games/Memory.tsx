@@ -53,7 +53,7 @@ export default function Memory({ targets, easy, report, onDone }: GameProps) {
 
   const face = (it: Item, f: Card['face']) => {
     // Arabic letters: the letter ↔ the picture of a word that starts with it
-    if (it.kind === 'letter' && it.lang)
+    if (it.kind === 'letter' && it.lang === 'ar')
       return f === 'text' ? (
         <span lang="ar" className="en text-6xl font-bold text-violet-700">
           {it.en}
@@ -68,8 +68,8 @@ export default function Memory({ targets, easy, report, onDone }: GameProps) {
         </span>
       );
     // little ones can't read yet: find two identical pictures (and hear the word / sentence)
-    return f === 'text' && !easy && it.kind !== 'sentence' && !it.lang ? (
-      <span dir="ltr" className="en px-1 text-2xl font-bold text-slate-800 sm:text-3xl">{it.en}</span>
+    return f === 'text' && !easy && it.kind !== 'sentence' && it.lang !== 'ar' ? (
+      <span dir="ltr" lang={it.lang ?? 'en'} className="en px-1 text-2xl font-bold text-slate-800 sm:text-3xl">{it.en}</span>
     ) : (
       <span className="emoji text-6xl">{it.emoji}</span>
     );

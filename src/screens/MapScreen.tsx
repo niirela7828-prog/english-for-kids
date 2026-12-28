@@ -1,7 +1,7 @@
 import { useProfile } from '../lib/store';
 import { useNav } from '../lib/nav';
 import { stagesFor } from '../lib/curriculum';
-import { hasArabicVoice, onVoicesChanged } from '../lib/speech';
+import { hasArabicVoice, hasSpanishVoice, onVoicesChanged } from '../lib/speech';
 import { useEffect, useState } from 'react';
 import type { Lang } from '../lib/types';
 import { frontierUnit, stageStars, stageUnlocked, stageComplete } from '../lib/progress';
@@ -26,7 +26,9 @@ const PATH = 'M24 95 C 24 76, 72 80, 72 65 S 28 60, 28 48 S 72 43, 72 31 S 30 26
 const LANGS: { id: Lang; label: string; icon: string; hello: string }[] = [
   { id: 'en', label: 'אנגלית', icon: 'Aa', hello: 'בואי נלמד אנגלית' },
   { id: 'ar', label: 'ערבית', icon: 'عـ', hello: 'בואי נלמד ערבית' },
+  { id: 'es', label: 'ספרדית', icon: 'Ñ', hello: 'בואי נלמד ספרדית' },
 ];
+const LANG_NAME: Record<Lang, string> = { en: 'אנגלית', ar: 'ערבית', es: 'ספרדית' };
 
 export function MapScreen() {
   const { p, update } = useProfile();
@@ -34,8 +36,12 @@ export function MapScreen() {
   const STAGES = stagesFor(p.lang);
   const spots = SPOTS;
   const path = PATH;
-  const [arVoice, setArVoice] = useState(hasArabicVoice());
-  useEffect(() => onVoicesChanged(() => setArVoice(hasArabicVoice())), []);
+  const voiceFor = (l: Lang) => (l === 'ar' ? hasArabicVoice() : l === 'es' ? hasSpanishVoice() : true);
+  const [hasVoice, setHasVoice] = useState(voiceFor(p.lang));
+  useEffect(() => {
+    setHasVoice(voiceFor(p.lang));
+    return onVoicesChanged(() => setHasVoice(voiceFor(p.lang)));
+  }, [p.lang]);
   const st = streak(p.days);
   const dailyDone = !!p.daily[todayKey()];
 
@@ -57,7 +63,7 @@ export function MapScreen() {
       </div>
 
       {/* which language – each keeps its own progress */}
-      <div className="grid grid-cols-2 gap-2 rounded-[2rem] bg-white/70 p-1.5 shadow-inner">
+      <div className="grid grid-cols-3 gap-1.5 rounded-[2rem] bg-white/70 p-1.5 shadow-inner">
         {LANGS.map((l) => (
           <button
             key={l.id}
@@ -67,20 +73,20 @@ export function MapScreen() {
               speakHe(l.hello);
               update((prof) => ({ ...prof, lang: l.id }));
             }}
-            className={`tap flex h-16 items-center justify-center gap-2 rounded-[1.6rem] text-2xl font-bold ${
+            className={`tap flex h-16 items-center justify-center gap-1.5 rounded-[1.6rem] text-xl font-bold sm:gap-2 sm:text-2xl ${
               p.lang === l.id ? 'bg-violet-500 text-white shadow-lg' : 'text-violet-700'
             }`}
           >
-            <span className="en text-3xl" lang={l.id}>
+            <span className="en text-2xl sm:text-3xl" lang={l.id}>
               {l.icon}
             </span>{' '}
             {l.label}
           </button>
         ))}
       </div>
-      {p.lang === 'ar' && !arVoice && (
+      {!hasVoice && (
         <p className="rounded-2xl bg-amber-100 p-3 text-center text-lg text-amber-800">
-          🔇 לא נמצא קול ערבית במכשיר. אפשר להוסיף אותו בהגדרות המכשיר – ההסבר באזור ההורים.
+          🔇 לא נמצא קול {LANG_NAME[p.lang]} במכשיר. אפשר להוסיף אותו בהגדרות המכשיר – ההסבר באזור ההורים.
         </p>
       )}
 

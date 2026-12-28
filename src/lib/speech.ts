@@ -1,3 +1,4 @@
+import type { Lang } from './types';
 /**
  * Text-to-speech helpers on top of the Web Speech API.
  * Picks the best English voice on the device (with fallbacks) and a Hebrew voice if one exists.
@@ -9,6 +10,7 @@ let voices: SpeechSynthesisVoice[] = [];
 let enVoice: SpeechSynthesisVoice | null = null;
 let heVoice: SpeechSynthesisVoice | null = null;
 let arVoice: SpeechSynthesisVoice | null = null;
+let esVoice: SpeechSynthesisVoice | null = null;
 const listeners = new Set<Listener>();
 
 export const EN_RATE = 0.8;
@@ -44,6 +46,10 @@ function pickVoices() {
   const ar = voices.filter((v) => /^ar([-_]|$)/i.test(v.lang));
   arVoice =
     ar.find((v) => /google/i.test(v.name)) ?? ar.find((v) => v.localService) ?? ar[0] ?? null;
+  const es = voices.filter((v) => /^es([-_]|$)/i.test(v.lang));
+  const esScore = (v: SpeechSynthesisVoice) =>
+    (/^es[-_]es$/i.test(v.lang) ? 4 : /^es[-_](mx|us|419)$/i.test(v.lang) ? 3 : 1) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+  esVoice = es.sort((a, b) => esScore(b) - esScore(a))[0] ?? null;
   listeners.forEach((l) => l());
 }
 
@@ -60,6 +66,8 @@ export const hasHebrewVoice = () => !!heVoice;
 export const englishVoiceName = () => enVoice?.name ?? null;
 export const hebrewVoiceName = () => heVoice?.name ?? null;
 export const hasArabicVoice = () => !!arVoice;
+export const hasSpanishVoice = () => !!esVoice;
+export const spanishVoiceName = () => esVoice?.name ?? null;
 export const arabicVoiceName = () => arVoice?.name ?? null;
 
 export function onVoicesChanged(l: Listener) {
@@ -195,15 +203,19 @@ if (synth && typeof document !== 'undefined') {
 }
 
 /** The language being learned – `speakEn` speaks it (English, or Arabic when she learns Arabic). */
-let target: 'en' | 'ar' = 'en';
-export const setTargetLang = (l: 'en' | 'ar') => {
+let target: Lang = 'en';
+export const setTargetLang = (l: Lang) => {
   target = l;
 };
+/** Which voice reads this text: Arabic script → Arabic; otherwise the Latin-letter language she is learning. */
+export const contentLang = (text: string): Lang => (/[\u0600-\u06FF]/.test(text) ? 'ar' : target === 'es' ? 'es' : 'en');
 
 /** Speaks learning content in the language being learned (`lang` overrides). Slow = turtle button. */
-export function speakEn(text: string, opts: SpeakOpts & { slow?: boolean; lang?: 'en' | 'ar' } = {}) {
+export function speakEn(text: string, opts: SpeakOpts & { slow?: boolean; lang?: Lang } = {}) {
   const rate = opts.rate ?? (opts.slow ? SLOW_RATE : EN_RATE);
-  if ((opts.lang ?? target) === 'ar') say(text, 'ar-SA', arVoice, { ...opts, rate });
+  const lang = opts.lang ?? target;
+  if (lang === 'ar') say(text, 'ar-SA', arVoice, { ...opts, rate });
+  else if (lang === 'es') say(text, 'es-ES', esVoice, { ...opts, rate });
   else say(text, 'en-US', enVoice, { ...opts, rate });
 }
 
