@@ -57,13 +57,9 @@ describe('content', () => {
     });
     for (const s of AR_STAGES)
       for (const u of s.units) {
-        expect(u.games, u.id).toEqual(
-          u.id.startsWith('ar-qa-')
-            ? ['qa', 'listen', 'memory', 'yesno']
-            : /^ar-(words|letters)-/.test(u.id)
-              ? ['listen', 'moles', 'memory', 'yesno', 'fishing', 'echo']
-              : ['listen', 'moles', 'memory', 'yesno', 'fishing'],
-        );
+        // by ear and pictures only – no reading games in Arabic
+        for (const g of ['match', 'build', 'order', 'balloons']) expect(u.games, u.id).not.toContain(g);
+        expect(u.games, u.id).toContain(u.id.startsWith('ar-qa-') ? 'qa' : 'moles');
         for (const it of u.items) {
           expect(it.lang, it.id).toBe('ar');
           expect(it.en, it.id).toMatch(/[\u0600-\u06FF]/);
@@ -161,9 +157,9 @@ describe('content', () => {
   it('the new games are in every language: true-or-false, fishing and listen-and-remember', () => {
     for (const stages of [STAGES, AR_STAGES, ES_STAGES]) {
       const games = new Set(stages.flatMap((s) => s.units.flatMap((u) => u.games)));
-      for (const g of ['yesno', 'fishing', 'echo'] as const) expect(games.has(g), `${stages[0].id} ${g}`).toBe(true);
+      for (const g of ['yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal'] as const) expect(games.has(g), `${stages[0].id} ${g}`).toBe(true);
       // little ones get the by-ear ones
-      expect(stages[0].units[0].games).toEqual(expect.arrayContaining(['yesno', 'fishing']));
+      expect(stages[0].units[0].games).toEqual(expect.arrayContaining(['yesno', 'fishing', 'feed', 'reveal']));
     }
   });
 });
