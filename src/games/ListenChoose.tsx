@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { choicesFor, distractors, Picture, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { PlayButtons } from '../components/Speak';
-import { heText, sayText } from './common';
+import { sayText } from './common';
 
 /** שמעי ובחרי – hear a word, tap the right picture. */
 export default function ListenChoose({ pool, targets, level, easy, report, onDone }: GameProps) {
@@ -20,7 +20,7 @@ export default function ListenChoose({ pool, targets, level, easy, report, onDon
 
   useEffect(() => {
     // little ones: the first word waits for the spoken instruction (queued after it)
-    const t = setTimeout(() => speakItem(target, { queue: true }), 350);
+    const t = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
     return () => clearTimeout(t);
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -61,7 +61,7 @@ export default function ListenChoose({ pool, targets, level, easy, report, onDon
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <PlayButtons text={sayText(target)} he={heText(target)} big />
+      <PlayButtons text={sayText(target)} big />
       <div className={`grid w-full max-w-3xl gap-4 ${cols}`}>
         {options.map((it) => {
           const isWrong = wrong.includes(it.id);

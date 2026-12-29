@@ -1,5 +1,5 @@
 import type { Item } from '../lib/types';
-import { speakEn, speakHe } from '../lib/speech';
+import { speakEn } from '../lib/speech';
 
 export interface GameProps {
   pool: Item[];
@@ -16,15 +16,8 @@ export interface GameProps {
 
 /** What the TTS says for an item. Letters get a period so engines say "ay", not "uh". */
 export const sayText = (it: Item) => it.sayAs ?? (it.kind === 'letter' ? `${it.en}.` : it.en);
-/** The Hebrew word said before the foreign one (none for single letters). "מורה / גננת" → "מורה, גננת"; (notes) are not read. */
-export const heText = (it: Item) =>
-  it.kind === 'letter' || !it.he ? undefined : it.he.replace(/\s*\(.*?\)/g, '').replace(/\s*\/\s*/g, ', ').trim();
-/** Says the Hebrew word first, then the word in the language she is learning ("כלב… dog"). */
-export const speakItem = (it: Item, opts: { queue?: boolean; slow?: boolean; onEnd?: () => void } = {}) => {
-  const he = heText(it);
-  if (he) speakHe(he, { queue: opts.queue });
-  speakEn(sayText(it), { ...opts, queue: he ? true : opts.queue, lang: it.lang ?? 'en' });
-};
+export const speakItem = (it: Item, opts: { queue?: boolean; slow?: boolean; onEnd?: () => void } = {}) =>
+  speakEn(sayText(it), { ...opts, lang: it.lang ?? 'en' });
 
 /** Number of answer choices by level. */
 export const choicesFor = (level: number) => (level <= 1 ? 2 : level === 2 ? 3 : 4);

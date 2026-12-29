@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Picture, sayText, speakItem, type GameProps, heText } from './common';
+import { Picture, sayText, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -67,7 +67,7 @@ export default function Spy({ pool, targets, level, report, onDone }: GameProps)
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <PlayButtons text={sayText(target)} he={heText(target)} />
+      <PlayButtons text={sayText(target)} />
       <div className="relative h-[52vh] max-h-[34rem] min-h-[18rem] w-full max-w-3xl overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 shadow-inner">
         <span className="emoji pointer-events-none absolute right-3 top-2 text-4xl opacity-60">☀️</span>
         {scene.map(({ it, x, y, rot, big }) => {

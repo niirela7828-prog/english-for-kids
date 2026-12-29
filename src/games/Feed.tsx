@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
+import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
 
 /** המפלצת הרעבה – a friendly monster asks for something; give it the right picture and it grows. */
-export default function Feed({ pool, targets, level, report, onDone }: GameProps) {
+export default function Feed({ pool, targets, level, easy, report, onDone }: GameProps) {
   const [q, setQ] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [eating, setEating] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export default function Feed({ pool, targets, level, report, onDone }: GameProps
   );
 
   useEffect(() => {
-    const t = setTimeout(() => speakItem(target, { queue: true }), 350);
+    const t = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
     return () => clearTimeout(t);
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -63,7 +63,7 @@ export default function Feed({ pool, targets, level, report, onDone }: GameProps
         )}
         {eating && <span className="emoji absolute left-6 top-6 animate-floatUp text-5xl">❤️</span>}
       </div>
-      <PlayButtons text={sayText(target)} he={heText(target)} />
+      <PlayButtons text={sayText(target)} />
       <div className={`grid w-full max-w-2xl gap-4 ${options.length <= 2 ? 'grid-cols-2' : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {options.map((it) => (
           <button

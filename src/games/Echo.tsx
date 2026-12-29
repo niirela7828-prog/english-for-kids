@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
+import { distractors, Picture, sayText, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -20,7 +20,7 @@ export default function Echo({ pool, targets, level, easy, report, onDone }: Gam
 
   const playAll = (queue = false) => seq.forEach((it, i) => speakItem(it, { queue: queue || i > 0 }));
   useEffect(() => {
-    const t = setTimeout(() => playAll(true), 400);
+    const t = setTimeout(() => playAll(easy && q === 0), 400);
     return () => clearTimeout(t);
   }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -51,7 +51,7 @@ export default function Echo({ pool, targets, level, easy, report, onDone }: Gam
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <PlayButtons text={seq.map(sayText).join(', ')} he={seq.map(heText).filter(Boolean).join(', ') || undefined} />
+      <PlayButtons text={seq.map(sayText).join(', ')} />
       {/* the train of answers */}
       <div className="flex items-end gap-3" dir="ltr">
         <span className="emoji text-5xl sm:text-6xl">🚂</span>

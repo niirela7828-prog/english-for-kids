@@ -27,7 +27,7 @@ export default function Missing({ pool, targets, level, report, onDone }: GamePr
   useEffect(() => {
     setPhase('show');
     setWrong([]);
-    board.forEach((it) => speakItem(it, { queue: true }));
+    board.forEach((it, i) => speakItem(it, { queue: i > 0 }));
     const t1 = setTimeout(() => setPhase('hat'), 1200 + board.length * 1300);
     const t2 = setTimeout(() => setPhase('ask'), 2500 + board.length * 1300);
     return () => {

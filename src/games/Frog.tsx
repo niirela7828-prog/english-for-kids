@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
+import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -54,7 +54,7 @@ export default function Frog({ pool, targets, level, report, onDone }: GameProps
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <PlayButtons text={sayText(target)} he={heText(target)} />
+      <PlayButtons text={sayText(target)} />
       {/* jumps so far, toward the island on the other bank */}
       <div className="flex items-center gap-1 text-2xl" dir="rtl">
         {targets.map((_, i) => (
