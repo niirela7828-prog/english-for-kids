@@ -1,6 +1,7 @@
 import { useStore } from './lib/store';
 import { NavProvider, useNav } from './lib/nav';
 import { ConfettiLayer } from './components/Confetti';
+import { SoundHelp } from './components/SoundHelp';
 import { Welcome } from './screens/Welcome';
 import { MapScreen } from './screens/MapScreen';
 import { StageScreen } from './screens/StageScreen';
@@ -57,6 +58,7 @@ export default function App() {
         <Welcome />
       )}
       <ConfettiLayer />
+      <SoundHelp />
     </>
   );
 }
