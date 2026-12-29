@@ -44,19 +44,14 @@ export function Instruction({ text, auto = false, children }: { text: string; au
 }
 
 /** Play (normal) + turtle (slow) buttons for an English text. */
-/** 🔊 / 🐢 – plays the text; with `he`, the Hebrew word comes first ("כלב… dog"). */
-export function PlayButtons({ text, he, big = false }: { text: string; he?: string; big?: boolean }) {
+export function PlayButtons({ text, big = false }: { text: string; big?: boolean }) {
   const size = big ? 'h-24 w-24 text-5xl' : 'h-16 w-16 text-3xl';
-  const play = (slow: boolean) => {
-    if (he) speakHe(he);
-    speakEn(text, { slow, queue: !!he, lang: contentLang(text) });
-  };
   return (
     <div className="flex items-center gap-3" dir="ltr">
-      <button aria-label="השמעה" onClick={() => play(false)} className={`tap grid place-items-center rounded-full bg-violet-500 text-white shadow-lg ${size}`}>
+      <button aria-label="השמעה" onClick={() => speakEn(text, { lang: contentLang(text) })} className={`tap grid place-items-center rounded-full bg-violet-500 text-white shadow-lg ${size}`}>
         🔊
       </button>
-      <button aria-label="השמעה איטית" onClick={() => play(true)} className={`tap grid place-items-center rounded-full bg-emerald-400 shadow-lg ${size}`}>
+      <button aria-label="השמעה איטית" onClick={() => speakEn(text, { slow: true, lang: contentLang(text) })} className={`tap grid place-items-center rounded-full bg-emerald-400 shadow-lg ${size}`}>
         🐢
       </button>
     </div>

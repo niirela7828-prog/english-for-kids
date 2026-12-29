@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
+import { distractors, Picture, sayText, speakItem, type GameProps } from './common';
 import { PlayButtons } from '../components/Speak';
 
 /** נכון או לא? – a picture and a spoken word: is that its name? 👍 / 👎 */
-export default function YesNo({ pool, targets, report, onDone }: GameProps) {
+export default function YesNo({ pool, targets, easy, report, onDone }: GameProps) {
   const [q, setQ] = useState(0);
   const [wrong, setWrong] = useState<boolean | null>(null);
   const [solved, setSolved] = useState(false);
@@ -17,7 +17,7 @@ export default function YesNo({ pool, targets, report, onDone }: GameProps) {
   const isMatch = spoken.id === target.id;
 
   useEffect(() => {
-    const t = setTimeout(() => speakItem(spoken, { queue: true }), 350);
+    const t = setTimeout(() => speakItem(spoken, { queue: easy && q === 0 }), 350);
     return () => clearTimeout(t);
   }, [spoken]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -67,7 +67,7 @@ export default function YesNo({ pool, targets, report, onDone }: GameProps) {
         <Picture item={target} className={target.kind === 'letter' ? 'text-[7rem]' : 'text-[8.5rem]'} />
         {solved && <span className="emoji absolute -top-4 left-4 animate-pop text-6xl">{isMatch ? '✅' : '💡'}</span>}
       </div>
-      <PlayButtons text={sayText(spoken)} he={heText(spoken)} />
+      <PlayButtons text={sayText(spoken)} />
       <div className="flex gap-6" dir="ltr">
         {btn(true)}
         {btn(false)}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { choicesFor, distractors, sayText, speakItem, type GameProps, heText } from './common';
+import { choicesFor, distractors, sayText, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -46,7 +46,7 @@ export default function Shadow({ pool, targets, level, report, onDone }: GamePro
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <PlayButtons text={sayText(target)} he={heText(target)} big />
+      <PlayButtons text={sayText(target)} big />
       <div className={`grid w-full max-w-2xl gap-4 ${options.length <= 2 ? 'grid-cols-2' : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {options.map((it) => {
           const lit = (solved && it.id === target.id) || wrong.includes(it.id);
