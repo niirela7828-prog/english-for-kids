@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { choicesFor, distractors, sayText, speakItem, type GameProps } from './common';
+import { choicesFor, distractors, sayText, speakItem, type GameProps, heText } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -26,7 +26,7 @@ export default function Balloons({ pool, targets, level, report, onDone }: GameP
   }, [q]);
 
   useEffect(() => {
-    const t = setTimeout(() => speakItem(target), 350);
+    const t = setTimeout(() => speakItem(target, { queue: true }), 350);
     return () => clearTimeout(t);
   }, [target]);
 
@@ -54,7 +54,7 @@ export default function Balloons({ pool, targets, level, report, onDone }: GameP
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <PlayButtons text={sayText(target)} />
+      <PlayButtons text={sayText(target)} he={heText(target)} />
       <div className="relative h-[60vh] w-full max-w-3xl overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-200 to-sky-50">
         <div className="emoji absolute left-6 top-6 text-6xl opacity-80">☁️</div>
         <div className="emoji absolute right-10 top-24 text-5xl opacity-70">☁️</div>

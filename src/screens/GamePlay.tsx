@@ -23,6 +23,9 @@ import Moles from '../games/Moles';
 import YesNo from '../games/YesNo';
 import Fishing from '../games/Fishing';
 import Echo from '../games/Echo';
+import Feed from '../games/Feed';
+import Missing from '../games/Missing';
+import Reveal from '../games/Reveal';
 import { BuildWord, SentenceOrder } from '../games/Sequence';
 
 const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
@@ -37,6 +40,9 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
   yesno: YesNo,
   fishing: Fishing,
   echo: Echo,
+  feed: Feed,
+  missing: Missing,
+  reveal: Reveal,
 };
 
 /** How many questions each game asks (5–8). */
@@ -54,6 +60,7 @@ function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<ty
     case 'qa':
       return pickTargets(pool.filter((i) => i.q), 5, p);
     case 'echo':
+    case 'missing':
       return pickTargets(pool, 5, p);
     default:
       return pickTargets(pool, 6, p);

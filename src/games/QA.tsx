@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { choicesFor, distractors, speakItem, type GameProps } from './common';
 import { shuffle } from '../lib/util';
-import { speakEn } from '../lib/speech';
+import { speakEn, speakHe } from '../lib/speech';
 import { PlayButtons, EnText } from '../components/Speak';
 
 /** עני על השאלה – hear a question, pick the matching answer. */
@@ -20,7 +20,11 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
   );
 
   useEffect(() => {
-    const t = setTimeout(() => speakEn(question.en, { lang }), 350);
+    // the question in Hebrew first, then in the language she is learning
+    const t = setTimeout(() => {
+      speakHe(question.he, { queue: true });
+      speakEn(question.en, { lang, queue: true });
+    }, 350);
     return () => clearTimeout(t);
   }, [question.en]);
 
@@ -41,6 +45,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
     } else {
       setWrong((w) => [...w, id]);
       report(q, false);
+      speakHe(question.he, { queue: true });
       speakEn(question.en, { queue: true, lang });
     }
   };
@@ -50,7 +55,7 @@ export default function QA({ pool, targets, level, report, onDone }: GameProps) 
       <div className="card flex w-full max-w-2xl flex-col items-center gap-3 p-5">
         <span className="emoji text-5xl">❓</span>
         <EnText text={question.en} tr={question.tr} he={question.he} className="text-4xl" />
-        <PlayButtons text={question.en} />
+        <PlayButtons text={question.en} he={question.he} />
       </div>
       <div className="grid w-full max-w-2xl gap-3">
         {options.map((it) => (
