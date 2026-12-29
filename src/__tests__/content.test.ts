@@ -157,7 +157,7 @@ describe('content', () => {
   it('the new games are in every language: true-or-false, fishing and listen-and-remember', () => {
     for (const stages of [STAGES, AR_STAGES, ES_STAGES]) {
       const games = new Set(stages.flatMap((s) => s.units.flatMap((u) => u.games)));
-      for (const g of ['yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal', 'shadow', 'race', 'boxes'] as const) expect(games.has(g), `${stages[0].id} ${g}`).toBe(true);
+      for (const g of ['yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal', 'shadow', 'race', 'boxes', 'spy', 'frog', 'parrot'] as const) expect(games.has(g), `${stages[0].id} ${g}`).toBe(true);
       // little ones get the by-ear ones
       expect(stages[0].units[0].games).toEqual(expect.arrayContaining(['yesno', 'fishing', 'feed', 'reveal', 'shadow', 'race']));
       // look-alike shadows (colors, numbers, shapes) get no shadow game

@@ -29,6 +29,9 @@ import Reveal from '../games/Reveal';
 import Shadow from '../games/Shadow';
 import Race from '../games/Race';
 import Boxes from '../games/Boxes';
+import Spy from '../games/Spy';
+import Frog from '../games/Frog';
+import Parrot from '../games/Parrot';
 import { BuildWord, SentenceOrder } from '../games/Sequence';
 
 const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
@@ -49,6 +52,9 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
   shadow: Shadow,
   race: Race,
   boxes: Boxes,
+  spy: Spy,
+  frog: Frog,
+  parrot: Parrot,
 };
 
 /** How many questions each game asks (5–8). */
@@ -66,6 +72,7 @@ function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<ty
     case 'qa':
       return pickTargets(pool.filter((i) => i.q), 5, p);
     case 'boxes':
+    case 'parrot':
       return pickTargets(pool, 4, p);
     case 'echo':
     case 'missing':

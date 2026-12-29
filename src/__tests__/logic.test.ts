@@ -44,6 +44,15 @@ describe('progression', () => {
     expect(unitUnlocked(p, words.units[1])).toBe(true);
   });
 
+  it('the speaking parrot is practice only: it never opens the next station', () => {
+    const p = newProfile('x', '🐱');
+    p.stars[first.units[0].id] = { parrot: 3 };
+    expect(unitUnlocked(p, first.units[1])).toBe(false);
+    first.units.forEach((u) => (p.stars[u.id] = { listen: 1 }));
+    p.stars['words-colors'] = { parrot: 3, listen: 1 };
+    expect(unitUnlocked(p, words.units[1])).toBe(false);
+  });
+
   it('sentences open after 3 word stations, then words and sentences take turns', () => {
     const p = newProfile('x', '🐱');
     const sentences = getStage('sentences');
