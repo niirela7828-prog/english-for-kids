@@ -19,7 +19,7 @@ const firstStage: Stage = {
     title: u.title,
     emoji: u.emoji,
     easy: true,
-    games: ['listen', 'memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal'] as GameId[],
+    games: ['listen', 'memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal', 'shadow', 'race', 'boxes'] as GameId[],
     items: u.words.map((w): Item => ({ id: `F-${u.id}-${w.en}`, kind: 'word', ...w })),
   })),
 };
@@ -38,7 +38,7 @@ const lettersStage: Stage = {
     stageId: 'letters',
     title: `${group[0]}–${group[group.length - 1]}`,
     emoji: letterById.get(group[0])!.emoji,
-    games: ['listen', 'moles', 'balloons', 'match', 'memory', 'fishing', 'yesno', 'echo', 'feed', 'reveal'] as GameId[],
+    games: ['listen', 'moles', 'balloons', 'match', 'memory', 'fishing', 'yesno', 'echo', 'feed', 'reveal', 'race', 'boxes'] as GameId[],
     items: group.map((L): Item => {
       const l = letterById.get(L)!;
       return {
@@ -67,7 +67,7 @@ const wordsStage: Stage = {
     stageId: 'words',
     title: t.title,
     emoji: t.emoji,
-    games: ['listen', 'moles', 'match', 'memory', 'balloons', 'build', 'yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal'] as GameId[],
+    games: ['listen', 'moles', 'match', 'memory', 'balloons', 'build', 'yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal', 'shadow', 'race', 'boxes'] as GameId[],
     items: t.words.map((w): Item => ({ id: `W-${t.id}-${w.en}`, kind: 'word', ...w })),
   })),
 };
@@ -85,7 +85,7 @@ const sentencesStage: Stage = {
     title: u.title,
     emoji: u.emoji,
     // by ear and pictures – no reading needed ("order the sentence" comes later, in conversation)
-    games: ['listen', 'moles', 'memory', 'yesno', 'fishing', 'missing', 'reveal'] as GameId[],
+    games: ['listen', 'moles', 'memory', 'yesno', 'fishing', 'missing', 'reveal', 'shadow', 'race'] as GameId[],
     items: u.sentences.map((s, i): Item => ({ id: `S-${u.id}-${i}`, kind: 'sentence', ...s })),
   })),
 };
@@ -104,7 +104,7 @@ const convStage: Stage = {
       stageId: 'conversation',
       title: u.title,
       emoji: u.emoji,
-      games: ['qa', 'listen', 'order', 'yesno', 'reveal'] as GameId[],
+      games: ['qa', 'listen', 'order', 'yesno', 'reveal', 'race'] as GameId[],
       items: u.items.map((s, i): Item => ({ id: `Q-${u.id}-${i}`, kind: 'qa', ...s })),
     })),
     ...convData.stories.map((u) => ({
@@ -113,7 +113,7 @@ const convStage: Stage = {
       title: u.title,
       emoji: u.emoji,
       story: true,
-      games: ['listen', 'order', 'yesno', 'fishing', 'reveal'] as GameId[],
+      games: ['listen', 'order', 'yesno', 'fishing', 'reveal', 'race'] as GameId[],
       items: u.sentences.map((s, i): Item => ({ id: `T-${u.id}-${i}`, kind: 'sentence', ...s })),
     })),
   ],
@@ -129,7 +129,7 @@ const arItem = (prefix: string, unitId: string, kind: Item['kind']) => (w: { en:
   lang: 'ar',
   ...w,
 });
-const AR_GAMES: GameId[] = ['listen', 'moles', 'memory', 'yesno', 'fishing', 'reveal'];
+const AR_GAMES: GameId[] = ['listen', 'moles', 'memory', 'yesno', 'fishing', 'reveal', 'race'];
 
 export const AR_STAGES: Stage[] = [
   {
@@ -144,7 +144,7 @@ export const AR_STAGES: Stage[] = [
       title: u.title,
       emoji: u.emoji,
       easy: true,
-      games: [...AR_GAMES, 'feed'],
+      games: [...AR_GAMES, 'feed', 'shadow', 'boxes'],
       items: u.words.map(arItem('AF', u.id, 'word')),
     })),
   },
@@ -160,7 +160,7 @@ export const AR_STAGES: Stage[] = [
       stageId: 'ar-words',
       title: u.title,
       emoji: u.emoji,
-      games: [...AR_GAMES, 'echo', 'feed', 'missing'],
+      games: [...AR_GAMES, 'echo', 'feed', 'missing', 'shadow', 'boxes'],
       items: u.words.map(arItem('AW', u.id, 'word')),
     })),
   },
@@ -177,7 +177,7 @@ export const AR_STAGES: Stage[] = [
       stageId: 'ar-sentences',
       title: u.title,
       emoji: u.emoji,
-      games: [...AR_GAMES, 'missing'],
+      games: [...AR_GAMES, 'missing', 'shadow'],
       items: u.sentences.map(arItem('AS', u.id, 'sentence')),
     })),
   },
@@ -199,7 +199,7 @@ AR_STAGES.push({
       stageId: 'ar-conversation',
       title: u.title,
       emoji: u.emoji,
-      games: ['qa', 'listen', 'memory', 'yesno', 'reveal'] as GameId[],
+      games: ['qa', 'listen', 'memory', 'yesno', 'reveal', 'race'] as GameId[],
       items: u.items.map((s, i): Item => ({ id: `AQ-${u.id}-${i}`, kind: 'qa', lang: 'ar', ...s })),
     })),
     ...arData.stories.map((u) => ({
@@ -233,7 +233,7 @@ AR_STAGES.push({
       stageId: 'ar-letters',
       title: `${first.tr}–${last.tr}`,
       emoji: first.emoji,
-      games: [...AR_GAMES, 'echo', 'feed'],
+      games: [...AR_GAMES, 'echo', 'feed', 'boxes'],
       items: group.map((L): Item => {
         const l = arLetterById.get(L)!;
         return {
@@ -275,7 +275,7 @@ export const ES_STAGES: Stage[] = [
       title: u.title,
       emoji: u.emoji,
       easy: true,
-      games: ['listen', 'memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal'] as GameId[],
+      games: ['listen', 'memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal', 'shadow', 'race', 'boxes'] as GameId[],
       items: u.words.map(esItem('ESF', u.id, 'word')),
     })),
   },
@@ -292,7 +292,7 @@ export const ES_STAGES: Stage[] = [
       title: u.title,
       emoji: u.emoji,
       // "build the word" only where there are enough short words (Spanish words are often long)
-      games: (['listen', 'moles', 'match', 'memory', 'balloons', 'build', 'yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal'] as GameId[]).filter(
+      games: (['listen', 'moles', 'match', 'memory', 'balloons', 'build', 'yesno', 'fishing', 'echo', 'feed', 'missing', 'reveal', 'shadow', 'race', 'boxes'] as GameId[]).filter(
         (g) => g !== 'build' || u.words.filter((w) => buildable({ id: '', kind: 'word', ...w })).length >= 5,
       ),
       items: u.words.map(esItem('ESW', u.id, 'word')),
@@ -311,7 +311,7 @@ export const ES_STAGES: Stage[] = [
       stageId: 'es-sentences',
       title: u.title,
       emoji: u.emoji,
-      games: ['listen', 'moles', 'memory', 'yesno', 'fishing', 'missing', 'reveal'] as GameId[],
+      games: ['listen', 'moles', 'memory', 'yesno', 'fishing', 'missing', 'reveal', 'shadow', 'race'] as GameId[],
       items: u.sentences.map(esItem('ESS', u.id, 'sentence')),
     })),
   },
@@ -330,7 +330,7 @@ export const ES_STAGES: Stage[] = [
         stageId: 'es-conversation',
         title: u.title,
         emoji: u.emoji,
-        games: ['qa', 'listen', 'order', 'yesno', 'reveal'] as GameId[],
+        games: ['qa', 'listen', 'order', 'yesno', 'reveal', 'race'] as GameId[],
         items: u.items.map((s, i): Item => ({ id: `ESQ-${u.id}-${i}`, kind: 'qa', lang: 'es', ...s })),
       })),
       ...esData.stories.map((u) => ({
@@ -339,7 +339,7 @@ export const ES_STAGES: Stage[] = [
         title: u.title,
         emoji: u.emoji,
         story: true,
-        games: ['listen', 'order', 'yesno', 'fishing', 'reveal'] as GameId[],
+        games: ['listen', 'order', 'yesno', 'fishing', 'reveal', 'race'] as GameId[],
         items: u.sentences.map(esItem('EST', u.id, 'sentence')),
       })),
     ],
@@ -358,7 +358,7 @@ export const ES_STAGES: Stage[] = [
       stageId: 'es-letters',
       title: `${group[0]}–${group[group.length - 1]}`,
       emoji: esLetterById.get(group[0])!.emoji,
-      games: ['listen', 'moles', 'balloons', 'match', 'memory', 'fishing', 'yesno', 'echo', 'feed', 'reveal'] as GameId[],
+      games: ['listen', 'moles', 'balloons', 'match', 'memory', 'fishing', 'yesno', 'echo', 'feed', 'reveal', 'race', 'boxes'] as GameId[],
       items: group.map((L): Item => {
         const l = esLetterById.get(L)!;
         return {
@@ -378,6 +378,10 @@ export const ES_STAGES: Stage[] = [
     })),
   },
 ];
+
+// Shadows of colored circles, number keycaps and shapes all look alike: no shadow game in those topics.
+for (const st of [...STAGES, ...AR_STAGES, ...ES_STAGES])
+  for (const u of st.units) if (/colors|numbers|shapes/.test(u.id)) u.games = u.games.filter((g) => g !== 'shadow');
 
 /** The map of the language she is learning. */
 export const stagesFor = (lang: Lang = 'en'): Stage[] => (lang === 'ar' ? AR_STAGES : lang === 'es' ? ES_STAGES : STAGES);
@@ -419,6 +423,9 @@ export const GAMES: Record<GameId, GameMeta> = {
   order: { id: 'order', title: 'סדרי את המשפט', emoji: '🚂', instruction: () => 'הקישי על המילים לפי הסדר' },
   feed: { id: 'feed', title: 'המפלצת הרעבה', emoji: '🦖', instruction: (k) => (k === 'letter' ? 'הקשיבי איזו אות המפלצת רוצה ותני לה' : 'הקשיבי מה המפלצת רוצה לאכול ותני לה') },
   missing: { id: 'missing', title: 'מה נעלם?', emoji: '🎩', instruction: () => 'הסתכלי והקשיבי. הכובע הקסום מעלים תמונה – מה נעלם?' },
+  shadow: { id: 'shadow', title: 'הצל הנכון', emoji: '🌑', instruction: () => 'הקשיבי ומצאי את הצל הנכון' },
+  race: { id: 'race', title: 'מרוץ', emoji: '🏎️', instruction: (k) => (k === 'letter' ? 'הקשיבי ובחרי את האות – והמכונית נוסעת לדגל' : 'הקשיבי ובחרי – והמכונית נוסעת לדגל') },
+  boxes: { id: 'boxes', title: 'קופסאות הפתעה', emoji: '🎁', instruction: () => 'הסתכלי טוב – הקופסאות מתערבבות! איפה מסתתרת התמונה?' },
   reveal: { id: 'reveal', title: 'התמונה המסתתרת', emoji: '🖼️', instruction: (k) => (k === 'letter' ? 'הקשיבי ובחרי את האות – וגלי את התמונה המסתתרת' : 'הקשיבי ובחרי – וגלי את התמונה המסתתרת') },
   yesno: { id: 'yesno', title: 'נכון או לא?', emoji: '👍', instruction: (k) => (k === 'letter' ? 'הקשיבי: זו האות? 👍 כן, 👎 לא' : 'הקשיבי: זה מתאים לתמונה? 👍 כן, 👎 לא') },
   fishing: { id: 'fishing', title: 'דיג', emoji: '🎣', instruction: (k) => (k === 'letter' ? 'הקשיבי ודוגי את הדג עם האות הנכונה' : 'הקשיבי ודוגי את הדג עם התמונה הנכונה') },

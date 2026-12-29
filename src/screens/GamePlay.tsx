@@ -26,6 +26,9 @@ import Echo from '../games/Echo';
 import Feed from '../games/Feed';
 import Missing from '../games/Missing';
 import Reveal from '../games/Reveal';
+import Shadow from '../games/Shadow';
+import Race from '../games/Race';
+import Boxes from '../games/Boxes';
 import { BuildWord, SentenceOrder } from '../games/Sequence';
 
 const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
@@ -43,6 +46,9 @@ const COMPONENTS: Record<GameId, (p: GameProps) => JSX.Element> = {
   feed: Feed,
   missing: Missing,
   reveal: Reveal,
+  shadow: Shadow,
+  race: Race,
+  boxes: Boxes,
 };
 
 /** How many questions each game asks (5–8). */
@@ -59,6 +65,8 @@ function makeTargets(game: GameId, pool: Item[], level: number, p: Parameters<ty
       return pickTargets(pool.filter((i) => i.en.split(' ').length >= 2), 5, p);
     case 'qa':
       return pickTargets(pool.filter((i) => i.q), 5, p);
+    case 'boxes':
+      return pickTargets(pool, 4, p);
     case 'echo':
     case 'missing':
       return pickTargets(pool, 5, p);

@@ -12,7 +12,7 @@ export function planUnitQuest(p: Profile, u: Unit): Step[] {
   const stars = (g: GameId) => p.stars[u.id]?.[g] ?? 0;
   if (u.easy) {
     // little ones: a short adventure – "listen & choose" and one more game
-    const other = (['memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal'] as GameId[]).sort((a, b) => stars(a) - stars(b) || Math.random() - 0.5)[0];
+    const other = (['memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal', 'shadow', 'race'] as GameId[]).sort((a, b) => stars(a) - stars(b) || Math.random() - 0.5)[0];
     (['listen', other] as GameId[]).forEach((g) => steps.push({ type: 'game', game: g, pool: u.items, unitId: u.id }));
     return steps;
   }
