@@ -151,7 +151,10 @@ function Dashboard() {
         ) : (
           <div className="grid gap-1">
             {hard.map(({ item, stat }) => (
-              <button key={item.id} onClick={() => speakEn(item.en, { lang: item.lang ?? 'en' })} className="flex items-center gap-3 rounded-xl bg-rose-50 px-3 py-2 text-right">
+              <button key={item.id} onClick={() => {
+                speakHe(item.he);
+                speakEn(item.en, { queue: true, lang: item.lang ?? 'en' });
+              }} className="flex items-center gap-3 rounded-xl bg-rose-50 px-3 py-2 text-right">
                 <span className="emoji text-2xl">{item.emoji}</span>
                 <span dir="auto" lang={item.lang ?? 'en'} className="en text-xl font-bold">{item.en}</span>
                 <span className="flex-1 text-slate-500">{item.he}</span>

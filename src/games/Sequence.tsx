@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { speakItem, type GameProps } from './common';
+import { speakItem, type GameProps, heText } from './common';
 import { shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -35,7 +35,7 @@ export function Sequence({ targets, level, report, onDone, mode }: GameProps & {
   useEffect(() => {
     setPlaced(prefilled);
     setUsed(Array.from({ length: prefilled }, (_, i) => i));
-    const t = setTimeout(() => speakItem(target), 350);
+    const t = setTimeout(() => speakItem(target, { queue: true }), 350);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
@@ -72,7 +72,7 @@ export function Sequence({ targets, level, report, onDone, mode }: GameProps & {
     <div className="flex flex-col items-center gap-5">
       <div className="flex items-center gap-4">
         <span className="emoji text-8xl">{target.emoji}</span>
-        <PlayButtons text={target.en} />
+        <PlayButtons text={target.en} he={heText(target)} />
       </div>
       {mode === 'order' && (
         <p className="text-2xl text-slate-500">

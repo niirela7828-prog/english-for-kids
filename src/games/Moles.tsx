@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps } from './common';
+import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
 import type { Item } from '../lib/types';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -27,7 +27,7 @@ export default function Moles({ pool, targets, level, easy, report, onDone }: Ga
     solved.current = false;
     sinceTarget.current = 1; // the first pop is likely the target
     setHoles(Array(HOLES).fill(null));
-    const say = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
+    const say = setTimeout(() => speakItem(target, { queue: true }), 350);
     const choices = distractors(pool, target, choicesFor(level) + 1);
     const timers: number[] = [];
 
@@ -87,7 +87,7 @@ export default function Moles({ pool, targets, level, easy, report, onDone }: Ga
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <PlayButtons text={sayText(target)} />
+      <PlayButtons text={sayText(target)} he={heText(target)} />
       <div className="grid w-full max-w-3xl grid-cols-3 gap-x-3 gap-y-1 rounded-[2rem] bg-gradient-to-b from-lime-200 to-emerald-300 p-3 sm:gap-x-8">
         {holes.map((h, i) => (
           <button key={i} onClick={() => bonk(i)} aria-label={h ? 'אוגר' : 'גומה'} className="relative h-[11.5rem] select-none overflow-hidden">

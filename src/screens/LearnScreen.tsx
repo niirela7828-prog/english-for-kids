@@ -19,21 +19,20 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
   const it = items[i];
   const last = i === items.length - 1;
 
-  // little ones hear: "dog" → "כלב" → "dog" (the first card waits for the spoken instruction)
+  // the Hebrew word first, then the word in the language she learns – twice, to repeat after it:
+  // "כלב" → "dog" → "dog" (the first card waits for the spoken instruction)
   const sayCard = (queue = false) => {
     const lang = it.lang ?? 'en';
-    // Arabic / Spanish letters: the letter's name, a word that starts with it, and what the word means
-    if (it.kind === 'letter' && it.lang) {
-      speakEn(it.sayAs ?? it.en, { queue, lang });
-      speakEn(it.example!.en, { queue: true, lang });
+    // letters: the letter's name, then a word that starts with it – in Hebrew first
+    if (it.kind === 'letter') {
+      speakEn(it.sayAs ?? `${it.en}.`, { queue, lang });
       speakHe(it.example!.he, { queue: true });
+      speakEn(it.example!.en, { queue: true, lang });
       return;
     }
-    // little ones, Arabic and Spanish: hear it, the Hebrew meaning, and again
-    if (!unit.easy && !it.lang) return speakEn(cardSpeech(it), { queue, lang });
-    speakEn(it.en, { queue, lang });
-    speakHe(it.he, { queue: true });
+    speakHe(it.he, { queue });
     speakEn(it.en, { queue: true, lang });
+    speakEn(it.en, { queue: true, lang, slow: !unit.easy && it.kind === 'sentence' });
   };
   useEffect(() => {
     const t = setTimeout(() => sayCard(unit.easy && i === 0), 300);
@@ -83,7 +82,7 @@ export function LearnCards({ unit, onDone }: { unit: Unit; onDone: () => void })
             )}
           </>
         )}
-        <PlayButtons text={cardSpeech(it)} big />
+        <PlayButtons text={cardSpeech(it)} he={it.kind === 'letter' ? undefined : it.he} big />
       </div>
       <div className="flex w-full max-w-md justify-between gap-4">
         <button
@@ -126,7 +125,13 @@ function LetterInfo({ it }: { it: Item }) {
         )}
         צליל: <b className="text-pink-600">{it.sound}</b>
       </p>
-      <button onClick={() => speakEn(ex.en, { lang: it.lang ?? 'en' })} className="tap flex items-center gap-4 rounded-3xl bg-amber-50 px-6 py-3">
+      <button
+        onClick={() => {
+          speakHe(ex.he);
+          speakEn(ex.en, { queue: true, lang: it.lang ?? 'en' });
+        }}
+        className="tap flex items-center gap-4 rounded-3xl bg-amber-50 px-6 py-3"
+      >
         <span className="emoji text-7xl">{ex.emoji}</span>
         <EnText text={ex.en} tr={ex.tr} he={ex.he} className="text-5xl" speak={false} />
       </button>

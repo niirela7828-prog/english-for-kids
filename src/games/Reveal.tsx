@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps } from './common';
+import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
 import { pick, shuffle } from '../lib/util';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -8,7 +8,7 @@ const HIDDEN = ['🦄', '🐳', '🏰', '🚀', '🦁', '🌈', '🎠', '🐬', 
 const TILE_COLORS = ['bg-pink-400', 'bg-violet-400', 'bg-sky-400', 'bg-amber-400', 'bg-emerald-400', 'bg-orange-400'];
 
 /** התמונה המסתתרת – every right answer lifts a tile off a hidden picture. */
-export default function Reveal({ pool, targets, level, easy, report, onDone }: GameProps) {
+export default function Reveal({ pool, targets, level, report, onDone }: GameProps) {
   const [q, setQ] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
@@ -23,7 +23,7 @@ export default function Reveal({ pool, targets, level, easy, report, onDone }: G
   );
 
   useEffect(() => {
-    const t = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
+    const t = setTimeout(() => speakItem(target, { queue: true }), 350);
     return () => clearTimeout(t);
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -70,7 +70,7 @@ export default function Reveal({ pool, targets, level, easy, report, onDone }: G
           ))}
         </div>
       </div>
-      <PlayButtons text={sayText(target)} />
+      <PlayButtons text={sayText(target)} he={heText(target)} />
       <div className={`grid w-full max-w-2xl gap-4 ${options.length <= 2 ? 'grid-cols-2' : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {options.map((it) => (
           <button

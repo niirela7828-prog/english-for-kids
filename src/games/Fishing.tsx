@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps } from './common';
+import { choicesFor, distractors, Picture, sayText, speakItem, type GameProps, heText } from './common';
 import type { Item } from '../lib/types';
 import { sfx } from '../lib/sounds';
 import { PlayButtons } from '../components/Speak';
@@ -33,7 +33,7 @@ export default function Fishing({ pool, targets, level, easy, report, onDone }: 
     solved.current = false;
     sinceTarget.current = 1;
     setFish([]);
-    const say = setTimeout(() => speakItem(target, { queue: easy && q === 0 }), 350);
+    const say = setTimeout(() => speakItem(target, { queue: true }), 350);
     const choices = distractors(pool, target, choicesFor(level) + 1);
     const dur = easy ? 11 : level <= 1 ? 9 : level === 2 ? 7.5 : 6;
     const spawn = () => {
@@ -87,7 +87,7 @@ export default function Fishing({ pool, targets, level, easy, report, onDone }: 
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <PlayButtons text={sayText(target)} />
+      <PlayButtons text={sayText(target)} he={heText(target)} />
       <div className="relative h-[58vh] max-h-[30rem] w-full max-w-3xl overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-300 via-sky-400 to-blue-600" dir="ltr">
         <div className="absolute inset-x-0 top-0 h-6 bg-white/30" />
         <span className="emoji absolute bottom-1 left-6 text-5xl">🪸</span>
