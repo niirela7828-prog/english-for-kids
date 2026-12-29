@@ -10,6 +10,7 @@ body,
 
 body {
   @apply bg-cream font-round text-slate-800 antialiased;
+  text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
@@ -26,13 +27,18 @@ input {
 
 /* English content: clear, rounded, left-to-right */
 .en {
-  font-family: 'Varela Round', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-family: 'Varela Round', 'Rubik', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  /* Varela Round has a single weight: show it as drawn instead of a smeared fake bold */
+  font-weight: 400 !important;
+  font-synthesis: none;
   letter-spacing: 0.02em;
   unicode-bidi: isolate;
 }
 /* Arabic letters connect – letter spacing would break them apart */
 .en:lang(ar) {
   letter-spacing: 0;
+  font-weight: 700 !important;
+  font-synthesis: weight;
   font-family: 'Geeza Pro', 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
 }
 
@@ -134,5 +140,17 @@ input {
 @media (prefers-reduced-motion: reduce) {
   .fish {
     animation-duration: 20s !important;
+  }
+}
+
+/* adventure map: taller on phones so stations and their names don't overlap */
+:root {
+  --map-ratio: 3 / 5;
+  --map-max: none;
+}
+@media (min-width: 640px) {
+  :root {
+    --map-ratio: 3 / 4;
+    --map-max: 70vh;
   }
 }

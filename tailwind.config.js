@@ -3,7 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: { round: ['"Varela Round"', 'Rubik', 'system-ui', 'sans-serif'] },
+      // Hebrew UI in Rubik (real bold weights); English words use Varela Round (.en)
+      fontFamily: { round: ['Rubik', '"Varela Round"', 'system-ui', 'sans-serif'] },
       colors: { cream: '#fef9ef' },
       keyframes: {
         pop: { '0%': { transform: 'scale(.6)', opacity: '0' }, '70%': { transform: 'scale(1.1)' }, '100%': { transform: 'scale(1)', opacity: '1' } },

@@ -13,7 +13,7 @@ export function TopBar({ title, emoji, right }: { title?: string; emoji?: string
       <button aria-label="מפה" onClick={() => { sfx.tap(); home(); }} className="tap grid h-16 w-16 place-items-center rounded-2xl bg-white text-4xl shadow">
         🗺️
       </button>
-      <h1 className="flex-1 truncate text-center text-2xl sm:text-3xl font-bold text-violet-900">
+      <h1 className="line-clamp-2 min-w-0 flex-1 text-center text-xl font-bold leading-tight text-violet-900 sm:text-3xl">
         {emoji} {title}
       </h1>
       <div className="flex justify-end sm:min-w-[8.5rem]">{right}</div>
