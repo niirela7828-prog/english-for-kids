@@ -106,7 +106,7 @@ export function MapScreen() {
       </button>
 
       {/* adventure map */}
-      <div className="relative w-full overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 shadow-inner" style={{ aspectRatio: '3 / 4', maxHeight: '70vh', marginInline: 'auto' }}>
+      <div className="relative w-full overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 shadow-inner" style={{ aspectRatio: 'var(--map-ratio)', maxHeight: 'var(--map-max)', marginInline: 'auto' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path
             d={path}
@@ -141,7 +141,8 @@ export function MapScreen() {
               className="pointer-events-none absolute z-10 transition-all duration-1000"
               style={{ left: `calc(${spot.x}% + 2.2rem)`, top: `calc(${spot.y}% - 5.5rem)` }}
             >
-              <Mascot mood="wave" size={70} className="animate-bob" />
+              <Mascot mood="wave" size={56} className="animate-bob sm:hidden" />
+              <Mascot mood="wave" size={70} className="hidden animate-bob sm:block" />
             </div>
           );
         })()}
@@ -167,14 +168,14 @@ export function MapScreen() {
               style={{ left: `${spots[i].x}%`, top: `${spots[i].y}%` }}
             >
               <span
-                className={`emoji grid h-24 w-24 place-items-center rounded-full border-8 border-white text-5xl shadow-xl sm:h-28 sm:w-28 ${
+                className={`emoji grid h-20 w-20 place-items-center rounded-full border-[6px] border-white text-4xl shadow-xl sm:h-28 sm:w-28 sm:border-8 sm:text-5xl ${
                   open ? '' : 'grayscale'
                 } ${open && !done ? 'animate-bob' : ''}`}
                 style={{ background: open ? s.color : '#cbd5e1' }}
               >
                 {open ? s.emoji : '🔒'}
               </span>
-              <span className="mt-1 rounded-full bg-white/90 px-3 py-0.5 text-lg font-bold text-violet-900 shadow">
+              <span className="mt-1 whitespace-nowrap rounded-full bg-white/90 px-3 py-0.5 text-base font-bold text-violet-900 shadow sm:text-lg">
                 {s.title}
               </span>
               {open && (
