@@ -103,6 +103,52 @@ interface Job {
  */
 let queue: Job[] = [];
 let current: SpeechSynthesisUtterance | null = null;
+
+/*
+ * "Blocked" detection: if lines are sent but never start (iPhone before a real tap unlocked speech,
+ * or a stuck engine), the app shows a big "tap to hear" button. Tapping it speaks inside the tap,
+ * which is what the browser needs.
+ */
+let started = false; // some line has really started playing
+let silentInARow = 0;
+let blocked = false;
+let lastJob: Job | null = null;
+let unplayed: Job[] = []; // the last lines that never came out (e.g. "כלב" + "dog")
+const blockedListeners = new Set<(b: boolean) => void>();
+const setBlocked = (b: boolean) => {
+  if (blocked === b) return;
+  blocked = b;
+  blockedListeners.forEach((l) => l(b));
+};
+export const speechStarted = () => started;
+export const isSpeechBlocked = () => blocked;
+export function onSpeechBlocked(l: (b: boolean) => void) {
+  blockedListeners.add(l);
+  return () => {
+    blockedListeners.delete(l);
+  };
+}
+/** From a tap on the "tap to hear" button: unlock and say the last line again, inside the tap. */
+export function retrySpeechInTap() {
+  if (!synth) return;
+  setBlocked(false);
+  silentInARow = 0;
+  queue = [];
+  gen++;
+  clearTimeout(watchdog);
+  current = null;
+  try {
+    synth.cancel();
+    synth.resume();
+  } catch {
+    /* ignore */
+  }
+  const again = unplayed.length ? unplayed.slice(-2) : lastJob ? [lastJob] : [];
+  unplayed = [];
+  if (!again.length) return unlockSpeech();
+  queue = again.map((j) => ({ ...j, onEnd: undefined }));
+  playNext(); // synchronous: still inside the tap
+}
 let gen = 0;
 let watchdog: number | undefined;
 
@@ -116,6 +162,8 @@ function playNext() {
   }
   const my = ++gen;
   let done = false;
+  let began = false;
+  lastJob = job;
   const finish = (afterCancel = false) => {
     if (done || my !== gen) return;
     done = true;
@@ -131,6 +179,13 @@ function playNext() {
   if (job.voice) u.voice = job.voice;
   u.rate = job.rate;
   u.pitch = 1.05;
+  u.onstart = () => {
+    began = true;
+    started = true;
+    silentInARow = 0;
+    unplayed = [];
+    setBlocked(false);
+  };
   u.onend = () => finish();
   u.onerror = () => finish();
   current = u;
@@ -145,6 +200,11 @@ function playNext() {
   const ms = 1500 + (job.text.length * 90) / Math.max(job.rate, 0.3);
   watchdog = window.setTimeout(() => {
     if (done || my !== gen) return;
+    // two lines in a row that never started: the device isn't letting us speak
+    if (!began) {
+      unplayed = [...unplayed, job].slice(-3);
+      if (++silentInARow >= 2) setBlocked(true);
+    }
     synth.cancel();
     finish(true);
   }, ms);
@@ -180,7 +240,7 @@ function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, opt
 
 /** Call from the first touch: iPad/iPhone only allow speech after it starts inside a tap. */
 export function unlockSpeech() {
-  if (!synth) return;
+  if (!synth || current) return; // never cut into a line that is playing
   try {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;

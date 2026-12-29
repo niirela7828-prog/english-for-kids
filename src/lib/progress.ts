@@ -3,7 +3,10 @@ import { getStage, stagesFor } from './curriculum';
 
 export const PASS_STARS = 2;
 
-export const unitBest = (p: Profile, u: Unit) => Math.max(0, ...Object.values(p.stars[u.id] ?? {}));
+/** Practice games that can't be failed (the speaking parrot) don't count toward passing a station. */
+export const PRACTICE_GAMES = new Set(['parrot']);
+export const unitBest = (p: Profile, u: Unit) =>
+  Math.max(0, ...Object.entries(p.stars[u.id] ?? {}).filter(([g]) => !PRACTICE_GAMES.has(g)).map(([, n]) => n));
 /** First-steps stations pass with any finished game (1 star) – never block a 4-year-old. */
 export const unitPassed = (p: Profile, u: Unit) => unitBest(p, u) >= (u.easy ? 1 : PASS_STARS);
 export const stageComplete = (p: Profile, s: Stage) => s.units.every((u) => unitPassed(p, u));
