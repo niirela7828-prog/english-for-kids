@@ -22,7 +22,7 @@ function planLesson(p: Profile): Step[] {
     // little ones: short – the new station, a review of earlier first-steps words, one more game
     const old = passed.filter((u) => u.easy).flatMap((u) => u.items);
     if (old.length >= 3) steps.push({ type: 'game', game: 'listen', pool: [...cur.items, ...shuffle(old).slice(0, 6)], review: true });
-    steps.push({ type: 'game', game: pick(['memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal'] as const), pool: cur.items, unitId: cur.id });
+    steps.push({ type: 'game', game: pick(['memory', 'moles', 'yesno', 'fishing', 'feed', 'reveal', 'shadow', 'race'] as const), pool: cur.items, unitId: cur.id });
     return steps;
   }
 
